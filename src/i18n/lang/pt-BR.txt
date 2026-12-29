@@ -857,3 +857,5 @@ Start panel layout	Layout do painel Iniciar
 Start panel theme	Tema do painel Iniciar
 Start panel transparency	Transparência do painel Iniciar
 Use the foreground window title beside the clock when the island is idle	Mostrar o título da janela em primeiro plano ao lado do relógio quando a ilha estiver ociosa
+Search provider	Provedor de pesquisa
+Choose which website opens web searches	Escolha o site usado nas pesquisas na web
