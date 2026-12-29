@@ -805,11 +805,11 @@ pub mod shot {
         clear(name, w as u32, 260, |p| {
             let mut hits = Vec::new();
             let full = RectF { x: 0.0, y: 0.0, w, h: 260.0 };
-            let area = crate::ui::tabs::draw_tabs(p, full, &order, id, &mut hits);
+            let area = crate::ui::tabs::draw_tabs(p, full, &order, id, false, &mut hits);
             // In the island this one is the compositor's.
             let open = order.iter().position(|&o| o == id).unwrap_or(0);
             let ink = p.theme.text;
-            p.round_rect(crate::ui::tabs::tab_dot_rect(full, order.len(), open, None), 1.0, ink);
+            p.round_rect(crate::ui::tabs::tab_dot_rect(full, order.len(), open, None, false), 1.0, ink);
             f(p, area, &mut hits);
         });
     }
