@@ -18,6 +18,14 @@ fn panel_words(id: PanelId) -> &'static str {
 }
 
 const SEARCH_KEYS: &[(&str, &str)] = &[("alt+space", k!("Alt+Space")), ("ctrl+space", k!("Ctrl+Space")), ("off", k!("Off"))];
+const SEARCH_PROVIDERS: &[(&str, &str)] = &[
+    ("google", "Google"),
+    ("duckduckgo", "DuckDuckGo"),
+    ("bing", "Bing"),
+    ("brave", "Brave Search"),
+    ("ecosia", "Ecosia"),
+    ("startpage", "Startpage"),
+];
 const SHOT_KEYS: &[(&str, &str)] = &[("ctrl+printscreen", k!("Ctrl+Print Screen")), ("ctrl+shift+s", k!("Ctrl+Shift+S")), ("off", k!("Off"))];
 const ISLAND_KEYS: &[(&str, &str)] = &[("alt+`", k!("Alt+`")), ("ctrl+shift+space", k!("Ctrl+Shift+Space")), ("off", k!("Off"))];
 
@@ -631,6 +639,23 @@ pub fn pages() -> Vec<Page> {
                             get: |c| chosen_key(SEARCH_KEYS, c.search.key),
                         },
                     ).apart(),
+                    row(
+                        k!("Search provider"),
+                        k!("Choose which website opens web searches"),
+                        Control::Choice {
+                            table: "search",
+                            key: "provider",
+                            options: SEARCH_PROVIDERS,
+                            get: |c| match c.search.provider.as_str() {
+                                "duckduckgo" => "duckduckgo",
+                                "bing" => "bing",
+                                "brave" => "brave",
+                                "ecosia" => "ecosia",
+                                "startpage" => "startpage",
+                                _ => "google",
+                            },
+                        },
+                    ),
                     row(
                         k!("Screenshot key"),
                         k!("Pick an area or a window, from any app"),
