@@ -2804,7 +2804,7 @@ impl App {
                         self.select_tab(self.panels[to].id());
                     }
                     let hwnd = self.hwnd();
-                    let focused = self.with_active(|p, _| {
+                    let mut focused = self.with_active(|p, _| {
                         if let Some(field) = p.field() {
                             field.focus(hwnd);
                             true
@@ -2812,6 +2812,21 @@ impl App {
                             false
                         }
                     });
+                    // Panels without an input leave the keyboard ready for
+                    // Search, rather than silently eating the next characters.
+                    if !focused {
+                        if self.panels.iter().any(|p| p.id() == PanelId::Search) {
+                            self.select_tab(PanelId::Search);
+                            focused = self.with_active(|p, _| {
+                                if let Some(field) = p.field() {
+                                    field.focus(hwnd);
+                                    true
+                                } else {
+                                    false
+                                }
+                            });
+                        }
+                    }
                     if focused {
                         self.redraw();
                     }
