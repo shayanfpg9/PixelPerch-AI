@@ -857,3 +857,5 @@ Start panel layout	Disposition du menu Démarrer
 Start panel theme	Thème du menu Démarrer
 Start panel transparency	Transparence du menu Démarrer
 Use the foreground window title beside the clock when the island is idle	Afficher le titre de la fenêtre au premier plan à côté de l’horloge lorsque l’îlot est inactif
+Search provider	Moteur de recherche
+Choose which website opens web searches	Choisissez le site web utilisé pour les recherches
