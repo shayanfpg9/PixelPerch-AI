@@ -858,3 +858,5 @@ Start panel layout	פריסת לוח ההתחלה
 Start panel theme	ערכת הנושא של לוח ההתחלה
 Start panel transparency	שקיפות לוח ההתחלה
 Use the foreground window title beside the clock when the island is idle	הצג את כותרת החלון שבחזית לצד השעון כשהאי במצב לא פעיל
+Search provider	ספק חיפוש
+Choose which website opens web searches	בחירת האתר שיפתח חיפושים באינטרנט
