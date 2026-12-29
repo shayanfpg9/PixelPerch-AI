@@ -41,10 +41,10 @@ fn update_place(full: RectF, tabs: usize, word_w: f32) -> RectF {
 }
 
 /// A new version can be put in place.
-pub fn draw_update(p: &mut Painter, full: RectF, tabs: usize, hits: &mut Vec<HitRegion>) {
+pub fn draw_update(p: &mut Painter, full: RectF, tabs: usize, labels: bool, hits: &mut Vec<HitRegion>) {
     let st = TextStyle { size: 11.5, weight: 700, color: INK, align: Align::Center, ..TextStyle::default() };
     let word = tr("Update");
-    let r = update_place(full, tabs, p.text_width(word, &st).ceil() + 20.0);
+    let r = update_place(full, tabs, p.text_width(word, &st).ceil() + 20.0, labels);
     let accent = p.theme.accent;
     p.round_rect(r, r.h / 2.0, accent);
     if r.w < UPDATE_W {
@@ -134,7 +134,7 @@ mod tests {
         let full = |w| RectF { x: 0.0, y: 0.0, w, h: 260.0 };
         for (w, n) in [(560.0, 14), (520.0, 14), (800.0, 14), (520.0, 6), (520.0, 1)] {
             let (x, step) = row(full(w), n, false);
-            let r = update_place(full(w), n, UPDATE_W);
+            let r = update_place(full(w), n, UPDATE_W, false);
             assert!(r.x >= x + n as f32 * step && r.x + r.w <= w, "{w} {n}");
         }
         assert_eq!(update_place(full(560.0), 6, UPDATE_W).w, UPDATE_W);
