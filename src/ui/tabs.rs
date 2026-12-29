@@ -24,16 +24,17 @@ const INK: Rgba = Rgba(0x10, 0x10, 0x12, 0xFF);
 
 /// Where `tabs` tabs go: the first one's left edge, and how far it is from
 /// one to the next. Many move closer together.
-fn row(full: RectF, tabs: usize) -> (f32, f32) {
+fn row(full: RectF, tabs: usize, labels: bool) -> (f32, f32) {
     let n = tabs.max(1) as f32;
-    let step = ((full.w - 2.0 * SIDE) / n).min(TAB_SIZE + TAB_GAP);
+    let cap = if labels { 88.0 } else { TAB_SIZE + TAB_GAP };
+    let step = ((full.w - 2.0 * SIDE) / n).min(cap);
     (full.x + (full.w - n * step) / 2.0, step)
 }
 
 /// The update button's place right of `tabs` tabs: a word, or only an arrow
 /// where there is little room.
 fn update_place(full: RectF, tabs: usize, word_w: f32) -> RectF {
-    let free = row(full, tabs).0 - full.x - 14.0;
+    let free = row(full, tabs, false).0 - full.x - 14.0;
     let wide = word_w.max(UPDATE_W);
     let w = if free >= wide + 4.0 { wide } else { ARROW_W };
     RectF { x: full.x + full.w - 14.0 - w, y: full.y + 11.0, w, h: 24.0 }
@@ -75,9 +76,17 @@ pub fn draw_tabs(p: &mut Painter, full: RectF, order: &[PanelId], active: PanelI
         let r = RectF { x, y, w: step, h: TAB_SIZE };
         let selected = id == active;
         let color = if selected { theme.text } else { theme.subtext };
-        // The dot's room is below the icon, so the icon's middle is not the cell's.
-        let icon = RectF { h: TAB_SIZE - 6.0, ..r };
-        p.icon(id.glyph(), icon, 15.0, color);
+        // Keep icons prominent; labels appear only when each tab has enough width.
+        let labelled = labels && step >= 58.0;
+        let icon = if labelled { RectF { y: r.y + 1.0, h: 17.0, ..r } } else { RectF { h: TAB_SIZE - 6.0, ..r } };
+        p.icon(id.glyph(), icon, if labelled { 13.0 } else { 15.0 }, color);
+        if labelled {
+            let label = RectF { x: r.x + 2.0, y: r.y + 18.0, w: r.w - 4.0, h: 12.0 };
+            let style = TextStyle { size: 8.5, weight: if selected { 700 } else { 500 }, color, align: Align::Center, ..TextStyle::default() };
+            p.push_clip(r);
+            p.text(id.title(), label, &style);
+            p.pop_clip();
+        }
         p.light_as(RectF { x: icon.x + 1.0, w: icon.w - 2.0, ..icon }, TAB_LIGHT_R);
         hits.push(HitRegion { rect: r, action: Action::SelectTab(id), drag: false });
         x += step;
@@ -134,9 +143,9 @@ mod tests {
     #[test]
     fn many_tabs_move_together_and_few_dont_spread() {
         let full = RectF { x: 10.0, y: 0.0, w: 520.0, h: 260.0 };
-        let (x, step) = row(full, 14);
+        let (x, step) = row(full, 14, false);
         assert!(step > 28.0 && step < TAB_SIZE && x >= 10.0 + SIDE);
-        assert_eq!(row(full, 4).1, TAB_SIZE + TAB_GAP);
+        assert_eq!(row(full, 4, false).1, TAB_SIZE + TAB_GAP);
     }
 
     #[test]
@@ -189,8 +198,8 @@ mod tests {
             for i in 0..5 {
                 let middle = |r: RectF| r.x + r.w / 2.0;
                 let tab = left + (i as f32 + 0.5) * step;
-                assert!((middle(tab_dot_rect(full, 5, i, None)) - tab).abs() < 0.01);
-                assert!((middle(tab_dot_rect(full, 5, i, Some(400.0))) - (400.0 - tab)).abs() < 0.01, "{x} {i}");
+                assert!((middle(tab_dot_rect(full, 5, i, None, false)) - tab).abs() < 0.01);
+                assert!((middle(tab_dot_rect(full, 5, i, Some(400.0), false)) - (400.0 - tab)).abs() < 0.01, "{x} {i}");
             }
         }
     }
