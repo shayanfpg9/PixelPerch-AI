@@ -857,3 +857,5 @@ Start panel layout	开始面板布局
 Start panel theme	开始面板主题
 Start panel transparency	开始面板透明度
 Use the foreground window title beside the clock when the island is idle	灵动岛空闲时在时钟旁显示前台窗口标题
+Search provider	搜索服务提供商
+Choose which website opens web searches	选择用于网页搜索的网站
