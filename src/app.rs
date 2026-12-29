@@ -1345,7 +1345,7 @@ impl App {
                     p.keep_shapes();
                     let area = draw_tabs(p, full, &order, order[active], self.cfg.current.island.tab_labels, &mut hits);
                     if matches!(update::status(), Status::Ready(_)) {
-                        draw_update(p, full, order.len(), &mut hits);
+                        draw_update(p, full, order.len(), self.cfg.current.island.tab_labels, &mut hits);
                     }
                     panels[active].draw(p, area, &mut hits);
                     shapes = p.take_shapes();
