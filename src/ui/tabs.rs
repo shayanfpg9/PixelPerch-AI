@@ -58,8 +58,8 @@ pub fn draw_update(p: &mut Painter, full: RectF, tabs: usize, hits: &mut Vec<Hit
 /// The dot under tab `index`, at rest. `mirrored` is the island's whole width
 /// where it is drawn mirrored (Hebrew): `full` leaves out a hanging notch's
 /// shoulders, and the content is mirrored with them.
-pub fn tab_dot_rect(full: RectF, tabs: usize, index: usize, mirrored: Option<f32>) -> RectF {
-    let (left, step) = row(full, tabs);
+pub fn tab_dot_rect(full: RectF, tabs: usize, index: usize, mirrored: Option<f32>, labels: bool) -> RectF {
+    let (left, step) = row(full, tabs, labels);
     let y = full.y + (TAB_ROW_HEIGHT - TAB_SIZE) / 2.0 + 4.0 + TAB_SIZE - 6.0;
     let center = left + (index as f32 + 0.5) * step;
     let dot = RectF { x: center - 2.0, y, w: 4.0, h: 4.0 };
@@ -68,8 +68,8 @@ pub fn tab_dot_rect(full: RectF, tabs: usize, index: usize, mirrored: Option<f32
 
 /// Draws tab icons centred in the top row (the active one bright; its dot is
 /// the compositor's, see `tab_dot_rect`) and returns the remaining area.
-pub fn draw_tabs(p: &mut Painter, full: RectF, order: &[PanelId], active: PanelId, hits: &mut Vec<HitRegion>) -> RectF {
-    let (mut x, step) = row(full, order.len());
+pub fn draw_tabs(p: &mut Painter, full: RectF, order: &[PanelId], active: PanelId, labels: bool, hits: &mut Vec<HitRegion>) -> RectF {
+    let (mut x, step) = row(full, order.len(), labels);
     let y = full.y + (TAB_ROW_HEIGHT - TAB_SIZE) / 2.0 + 4.0;
     let theme = p.theme.clone();
     for &id in order {
@@ -133,7 +133,7 @@ mod tests {
     fn the_update_button_stays_clear_of_the_tabs() {
         let full = |w| RectF { x: 0.0, y: 0.0, w, h: 260.0 };
         for (w, n) in [(560.0, 14), (520.0, 14), (800.0, 14), (520.0, 6), (520.0, 1)] {
-            let (x, step) = row(full(w), n);
+            let (x, step) = row(full(w), n, false);
             let r = update_place(full(w), n, UPDATE_W);
             assert!(r.x >= x + n as f32 * step && r.x + r.w <= w, "{w} {n}");
         }
@@ -194,7 +194,7 @@ mod tests {
         // A floating island, and a hanging one with shoulders of 12.
         for (x, w) in [(0.0, 400.0), (12.0, 376.0)] {
             let full = RectF { x, y: 0.0, w, h: 200.0 };
-            let (left, step) = row(full, 5);
+            let (left, step) = row(full, 5, false);
             for i in 0..5 {
                 let middle = |r: RectF| r.x + r.w / 2.0;
                 let tab = left + (i as f32 + 0.5) * step;
