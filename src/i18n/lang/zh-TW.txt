@@ -857,3 +857,5 @@ Start panel layout	開始面板版面配置
 Start panel theme	開始面板主題
 Start panel transparency	開始面板透明度
 Use the foreground window title beside the clock when the island is idle	動態島閒置時在時鐘旁顯示前景視窗標題
+Search provider	搜尋服務提供者
+Choose which website opens web searches	選擇用於網頁搜尋的網站
