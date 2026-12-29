@@ -857,3 +857,5 @@ Start panel layout	Başlat paneli düzeni
 Start panel theme	Başlat paneli teması
 Start panel transparency	Başlat paneli saydamlığı
 Use the foreground window title beside the clock when the island is idle	Ada boşta olduğunda saatin yanında öndeki pencerenin başlığını göster
+Search provider	Arama sağlayıcısı
+Choose which website opens web searches	Web aramalarında kullanılacak siteyi seçin
