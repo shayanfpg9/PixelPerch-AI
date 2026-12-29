@@ -857,3 +857,5 @@ Start panel layout	Макет меню «Пуск»
 Start panel theme	Тема меню «Пуск»
 Start panel transparency	Прозрачность меню «Пуск»
 Use the foreground window title beside the clock when the island is idle	Показывать заголовок активного окна рядом с часами, когда островок неактивен
+Search provider	Поисковая система
+Choose which website opens web searches	Выберите сайт для поиска в интернете
