@@ -1343,7 +1343,7 @@ impl App {
             match size {
                 SizeClass::Expanded => {
                     p.keep_shapes();
-                    let area = draw_tabs(p, full, &order, order[active], &mut hits);
+                    let area = draw_tabs(p, full, &order, order[active], self.cfg.current.island.tab_labels, &mut hits);
                     if matches!(update::status(), Status::Ready(_)) {
                         draw_update(p, full, order.len(), &mut hits);
                     }
@@ -1406,7 +1406,7 @@ impl App {
         let cursor = cursor.map(|c| crate::ui::ime::in_window(c, self.monitor.scale, (island.left, island.top)));
         self.text_cursor.drawn(self.hwnd(), cursor);
         let slide = std::mem::take(&mut self.slide_tab_dot);
-        let dot = (size == SizeClass::Expanded).then(|| tab_dot_rect(full, order.len(), active, crate::i18n::rtl().then_some(cw)));
+        let dot = (size == SizeClass::Expanded).then(|| tab_dot_rect(full, order.len(), active, crate::i18n::rtl().then_some(cw), self.cfg.current.island.tab_labels));
         self.sync_tab_dot(dot, theme.text, slide);
         self.hover.set_shapes(shapes);
         // What is under a pointer that stands still may have changed.
