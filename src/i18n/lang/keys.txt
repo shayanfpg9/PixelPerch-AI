@@ -850,3 +850,5 @@ under 1 min
 {}d
 {}h
 {}m
+Choose which website opens web searches
+Search provider
