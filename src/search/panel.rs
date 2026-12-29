@@ -52,7 +52,24 @@ const DETAIL_W: f32 = 190.0;
 const SHOW_W: f32 = 26.0;
 /// Room in the field for a long path.
 const MOST_TYPED: usize = 1024;
-const WEB: &str = "https://www.google.com/search?q=";
+const WEB_GOOGLE: &str = "https://www.google.com/search?q=";
+const WEB_DUCKDUCKGO: &str = "https://duckduckgo.com/?q=";
+const WEB_BING: &str = "https://www.bing.com/search?q=";
+const WEB_BRAVE: &str = "https://search.brave.com/search?q=";
+const WEB_ECOSIA: &str = "https://www.ecosia.org/search?q=";
+const WEB_STARTPAGE: &str = "https://www.startpage.com/sp/search?query=";
+
+fn web_search_url(provider: &str, words: &str) -> String {
+    let base = match provider {
+        "duckduckgo" => WEB_DUCKDUCKGO,
+        "bing" => WEB_BING,
+        "brave" => WEB_BRAVE,
+        "ecosia" => WEB_ECOSIA,
+        "startpage" => WEB_STARTPAGE,
+        _ => WEB_GOOGLE,
+    };
+    format!("{base}{}", url_encode(words))
+}
 
 const GLYPH_SEARCH: char = '\u{E721}';
 const GLYPH_APP: char = '\u{ECAA}';
@@ -209,6 +226,8 @@ pub struct SearchPanel {
     many: Vec<String>,
     shell: Option<Shell>,
     index: Option<Files>,
+    /// The chosen web provider, refreshed from config whenever Search opens.
+    provider: String,
 }
 
 fn faint(c: Rgba, a: u8) -> Rgba {
@@ -305,7 +324,7 @@ pub fn open_app(id: &str, name: &str, new: bool, many: &[String]) -> bool {
 }
 
 /// False when it couldn't be opened.
-fn open(t: &Target, name: &str, new: bool, many: &[String]) -> bool {
+fn open(t: &Target, name: &str, new: bool, many: &[String], provider: &str) -> bool {
     unsafe {
         // What opens may come to the front.
         let _ = AllowSetForegroundWindow(ASFW_ANY);
@@ -321,7 +340,7 @@ fn open(t: &Target, name: &str, new: bool, many: &[String]) -> bool {
         }
         Target::File(path) => return pins::launch(path),
         Target::Page(address) => system::open(&pages::tool_path(address).unwrap_or_else(|| address.to_string())),
-        Target::Web(words) => system::open(&format!("{WEB}{}", url_encode(words))),
+        Target::Web(words) => system::open(&web_search_url(provider, words)),
         // Copied by `run`, which has the window the clipboard needs.
         Target::Answer(_) => return false,
     }
@@ -693,7 +712,7 @@ impl SearchPanel {
                 true
             }
             Target::Answer(answer) => copy_answer(answer, ctx.hwnd),
-            t => open(t, &f.name, show, &self.many),
+            t => open(t, &f.name, show, &self.many, &self.provider),
         };
         self.selected = i;
         self.failed = !opened;
@@ -822,6 +841,7 @@ impl Panel for SearchPanel {
         // Apps may have been installed since; the old list serves meanwhile.
         shell.apps();
         self.many = ctx.cfg.search.new_window.clone();
+        self.provider = ctx.cfg.search.provider.clone();
         self.forget_windows();
         self.index.get_or_insert_with(|| Files::start(ctx.tx.clone(), self.place.tell()));
         if !self.recent.is_loaded() {
