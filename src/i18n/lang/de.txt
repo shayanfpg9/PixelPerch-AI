@@ -857,3 +857,5 @@ Start panel layout	Startmenü-Layout
 Start panel theme	Startmenü-Design
 Start panel transparency	Transparenz des Startmenüs
 Use the foreground window title beside the clock when the island is idle	Den Titel des aktiven Fensters neben der Uhr anzeigen, wenn die Insel inaktiv ist
+Search provider	Suchanbieter
+Choose which website opens web searches	Wähle die Website für Websuchen
