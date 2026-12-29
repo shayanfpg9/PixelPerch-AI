@@ -13,7 +13,7 @@ use windows::Foundation::Numerics::Vector2;
 use windows::Win32::Foundation::{CloseHandle, HANDLE, HWND, LPARAM, LRESULT, POINT, WPARAM};
 use windows::Win32::System::SystemInformation::GetTickCount64;
 use windows::Win32::UI::Input::Ime::{GCS_COMPSTR, GCS_RESULTSTR, IME_COMPOSITION_STRING, ISC_SHOWUICOMPOSITIONWINDOW, ImmGetCompositionStringW, ImmGetContext, ImmReleaseContext};
-use windows::Win32::UI::Input::KeyboardAndMouse::{GetCapture, ReleaseCapture, SetCapture, TME_LEAVE, TRACKMOUSEEVENT, TrackMouseEvent, VIRTUAL_KEY, VK_BACK, VK_LWIN};
+use windows::Win32::UI::Input::KeyboardAndMouse::{GetCapture, GetKeyState, ReleaseCapture, SetCapture, TME_LEAVE, TRACKMOUSEEVENT, TrackMouseEvent, VIRTUAL_KEY, VK_BACK, VK_CONTROL, VK_LWIN, VK_SHIFT, VK_TAB};
 use windows::Win32::UI::Shell::ShellExecuteW;
 use windows::Win32::UI::WindowsAndMessaging::{
     GetCursorPos, HWND_TOPMOST, KillTimer, PostMessageW, RegisterWindowMessageW, SW_HIDE, SW_SHOWNOACTIVATE,
@@ -2792,6 +2792,25 @@ impl App {
             }
             WM_KEYDOWN if self.size == SizeClass::Expanded => {
                 let key = VIRTUAL_KEY(wparam.0 as u16);
+                // Ctrl+Tab is the keyboard counterpart of the tab-row wheel.
+                // Shift reverses direction; the selected panel gets the field
+                // keyboard when it exposes one.
+                let control = unsafe { GetKeyState(VK_CONTROL.0 as i32) < 0 };
+                if key == VK_TAB && control {
+                    let reverse = unsafe { GetKeyState(VK_SHIFT.0 as i32) < 0 };
+                    let step = if reverse { -1 } else { 1 };
+                    let to = step_tab(self.active, self.panels.len(), step);
+                    if to != self.active {
+                        self.select_tab(self.panels[to].id());
+                    }
+                    let hwnd = self.hwnd();
+                    self.with_active(|p, _| {
+                        if let Some(field) = p.field() {
+                            field.focus(hwnd);
+                        }
+                    });
+                    return Some(LRESULT(0));
+                }
                 if self.with_active(|p, ctx| p.on_key(key, ctx)) {
                     self.redraw();
                 }
