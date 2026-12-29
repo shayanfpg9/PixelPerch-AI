@@ -2804,11 +2804,17 @@ impl App {
                         self.select_tab(self.panels[to].id());
                     }
                     let hwnd = self.hwnd();
-                    self.with_active(|p, _| {
+                    let focused = self.with_active(|p, _| {
                         if let Some(field) = p.field() {
                             field.focus(hwnd);
+                            true
+                        } else {
+                            false
                         }
                     });
+                    if focused {
+                        self.redraw();
+                    }
                     return Some(LRESULT(0));
                 }
                 if self.with_active(|p, ctx| p.on_key(key, ctx)) {
