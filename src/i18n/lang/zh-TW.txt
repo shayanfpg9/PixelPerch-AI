@@ -845,3 +845,5 @@ Pin lyrics over maximised windows	在最大化的視窗上方固定歌詞
 Keep closed-island lyrics visible instead of shrinking to a thin line	靈動島收起後仍會顯示歌詞，不會縮成一條細線
 Stay visible on notifications	有通知時保持顯示
 With Auto-hide on: keep the dock out while an app has an unread notification or flashes	開啟自動隱藏時：只要應用程式有未讀通知或正在閃爍，就保持 Dock 可見
+Tab names when there is room	有空間時顯示分頁名稱
+Show each tab's name beside its icon when the expanded island is wide enough	展開的動態島夠寬時，在每個分頁圖示旁顯示其名稱
