@@ -857,3 +857,5 @@ Start panel layout	Start पैनल लेआउट
 Start panel theme	Start पैनल थीम
 Start panel transparency	Start पैनल पारदर्शिता
 Use the foreground window title beside the clock when the island is idle	Island निष्क्रिय होने पर घड़ी के पास सामने वाली विंडो का शीर्षक दिखाएँ
+Search provider	खोज प्रदाता
+Choose which website opens web searches	वेब खोजों के लिए वेबसाइट चुनें
