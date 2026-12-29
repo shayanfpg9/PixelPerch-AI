@@ -245,6 +245,11 @@ pub fn pages() -> Vec<Page> {
                     k!("Wider while music plays, with the title and artist beside the cover"),
                     toggle("island", "music_title", |c| c.island.music_title),
                 ),
+                row(
+                    k!("Tab names when there is room"),
+                    k!("Show each tab's name beside its icon when the expanded island is wide enough"),
+                    toggle("island", "tab_labels", |c| c.island.tab_labels),
+                ),
                 row(k!("Language"), k!("Of the words in the island, the dock and Settings"), Control::Language),
             ],
         },
