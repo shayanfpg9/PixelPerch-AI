@@ -845,3 +845,5 @@ Pin lyrics over maximised windows	Закрепить текст песни по�
 Keep closed-island lyrics visible instead of shrinking to a thin line	Закрытый остров продолжает показывать текст песни вместо того, чтобы сворачиваться в тонкую линию
 Stay visible on notifications	Оставлять видимой при уведомлениях
 With Auto-hide on: keep the dock out while an app has an unread notification or flashes	При включённом автоскрытии: держать панель открытой, пока у приложения есть непрочитанное уведомление или оно мигает
+Tab names when there is room	Названия вкладок, если хватает места
+Show each tab's name beside its icon when the expanded island is wide enough	Показывать название каждой вкладки рядом со значком, когда раскрытый остров достаточно широкий
