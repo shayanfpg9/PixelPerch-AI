@@ -305,6 +305,23 @@ fn glyph_of(t: &Target) -> char {
     }
 }
 
+/// A compact, provider-specific monogram instead of a generic web glyph.
+fn draw_target_icon(p: &mut Painter, target: &Target, r: RectF, color: Rgba, provider: &str) {
+    if matches!(target, Target::Web(_)) {
+        let (mark, tint) = match provider {
+            "duckduckgo" => ("D", Rgba(0xDE, 0x58, 0x24, 0xFF)),
+            "bing" => ("b", Rgba(0x00, 0xA4, 0xEF, 0xFF)),
+            "brave" => ("B", Rgba(0xFB, 0x54, 0x28, 0xFF)),
+            "ecosia" => ("E", Rgba(0x36, 0x9B, 0x55, 0xFF)),
+            "startpage" => ("S", Rgba(0x5B, 0x68, 0xC8, 0xFF)),
+            _ => ("G", Rgba(0x42, 0x85, 0xF4, 0xFF)),
+        };
+        p.text(mark, r, &TextStyle { size: r.h * 0.88, weight: 700, color: tint, align: Align::Center, ..TextStyle::default() });
+    } else {
+        p.icon(glyph_of(target), r, 14.0, color);
+    }
+}
+
 /// Brings an already-running window of `id` to the front, or launches it
 /// when it isn't running, is an app of many windows, or a `new` one is asked
 /// for; all on a worker thread so pressing Enter never blocks the UI thread.
@@ -541,7 +558,7 @@ impl SearchPanel {
         let icon = RectF { x: inner.x + 11.0, y: r.y + (r.h - DOCK_ROW_ICON) / 2.0, w: DOCK_ROW_ICON, h: DOCK_ROW_ICON };
         match icon_of(&f.target).and_then(|of| self.icons.get(&of)) {
             Some(pic) => p.picture(pic, icon, true),
-            None => p.icon(glyph_of(&f.target), icon, 15.0, ink),
+            None => draw_target_icon(p, &f.target, icon, ink, &self.provider),
         }
         let x = icon.x + icon.w + 13.0;
         let mut right = r.x + r.w - 14.0;
@@ -816,7 +833,7 @@ impl SearchPanel {
         let color = p.theme.subtext;
         match icon_of(&f.target).and_then(|of| self.icons.get(&of)) {
             Some(pic) => p.picture(pic, icon, false),
-            None => p.icon(glyph_of(&f.target), icon, 14.0, color),
+            None => draw_target_icon(p, &f.target, icon, color, &self.provider),
         }
         icon.x + ICON + 10.0
     }
@@ -1001,6 +1018,16 @@ impl Panel for SearchPanel {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn web_search_urls_use_the_selected_provider_and_encode_words() {
+        assert_eq!(web_search_url("duckduckgo", "pixel perch"), "https://duckduckgo.com/?q=pixel%20perch");
+        assert_eq!(web_search_url("bing", "hello world"), "https://www.bing.com/search?q=hello%20world");
+        assert_eq!(web_search_url("brave", "rust"), "https://search.brave.com/search?q=rust");
+        assert_eq!(web_search_url("ecosia", "trees"), "https://www.ecosia.org/search?q=trees");
+        assert_eq!(web_search_url("startpage", "privacy"), "https://www.startpage.com/sp/search?query=privacy");
+        assert_eq!(web_search_url("unknown", "rust"), "https://www.google.com/search?q=rust");
+    }
 
     #[test]
     fn the_docks_search_has_a_history_of_its_own() {
