@@ -846,3 +846,17 @@ Pin lyrics over maximised windows	הצמדת מילות השיר מעל חלונ
 Keep closed-island lyrics visible instead of shrinking to a thin line	כשהאי סגור, הוא ממשיך להציג את מילות השיר במקום להצטמצם לקו דק
 Stay visible on notifications	השאר גלוי בעת התראות
 With Auto-hide on: keep the dock out while an app has an unread notification or flashes	כאשר הסתרה אוטומטית פעילה: משאיר את הסרגל גלוי כל עוד לאפליקציה יש התראה שלא נקראה או שהיא מהבהבת
+Adjust how much of the desktop shows through the Start panel	התאם כמה משולחן העבודה ייראה מבעד ללוח ההתחלה
+Choose a denser grid or larger app tiles	בחר רשת צפופה יותר או אריחי יישומים גדולים יותר
+Comfortable	סטנדרטי
+Follow the island theme or use an independent colour preset	התאם לערכת הנושא של האי או השתמש בערכת צבעים נפרדת
+Match theme	התאם לערכת הנושא
+Monochrome	חד-צבעי
+Show active app title	הצג את כותרת היישום הפעיל
+Spacious	מרווח
+Start panel layout	פריסת לוח ההתחלה
+Start panel theme	ערכת הנושא של לוח ההתחלה
+Start panel transparency	שקיפות לוח ההתחלה
+Use the foreground window title beside the clock when the island is idle	הצג את כותרת החלון שבחזית לצד השעון כשהאי במצב לא פעיל
+Search provider	ספק חיפוש
+Choose which website opens web searches	בחירת האתר שיפתח חיפושים באינטרנט

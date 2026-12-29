@@ -845,3 +845,17 @@ Pin lyrics over maximised windows	Şarkı sözlerini ekranı kaplayan pencereler
 Keep closed-island lyrics visible instead of shrinking to a thin line	Kapalı ada ince bir çizgiye dönüşmek yerine şarkı sözlerini göstermeye devam eder
 Stay visible on notifications	Bildirimlerde görünür kal
 With Auto-hide on: keep the dock out while an app has an unread notification or flashes	Otomatik gizleme açıkken: bir uygulamanın okunmamış bildirimi varken veya yanıp sönerken görev çubuğunu görünür tutar
+Adjust how much of the desktop shows through the Start panel	Başlat panelinden masaüstünün ne kadar görüneceğini ayarlayın
+Choose a denser grid or larger app tiles	Daha sıkı bir ızgara veya daha büyük uygulama döşemeleri seçin
+Comfortable	Dengeli
+Follow the island theme or use an independent colour preset	Ada temasını kullanın veya bağımsız bir renk ön ayarı seçin
+Match theme	Temayla eşleştir
+Monochrome	Tek renkli
+Show active app title	Etkin uygulama başlığını göster
+Spacious	Geniş
+Start panel layout	Başlat paneli düzeni
+Start panel theme	Başlat paneli teması
+Start panel transparency	Başlat paneli saydamlığı
+Use the foreground window title beside the clock when the island is idle	Ada boşta olduğunda saatin yanında öndeki pencerenin başlığını göster
+Search provider	Arama sağlayıcısı
+Choose which website opens web searches	Web aramalarında kullanılacak siteyi seçin

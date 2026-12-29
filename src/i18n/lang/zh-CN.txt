@@ -845,3 +845,17 @@ Pin lyrics over maximised windows	在最大化的窗口上方固定歌词
 Keep closed-island lyrics visible instead of shrinking to a thin line	灵动岛收起后仍显示歌词，不再缩成一条细线
 Stay visible on notifications	有通知时保持显示
 With Auto-hide on: keep the dock out while an app has an unread notification or flashes	开启自动隐藏时：只要应用有未读通知或正在闪烁，就保持程序坞可见
+Adjust how much of the desktop shows through the Start panel	调整桌面透过开始面板显示的程度
+Choose a denser grid or larger app tiles	选择更密集的网格或更大的应用磁贴
+Comfortable	标准
+Follow the island theme or use an independent colour preset	跟随灵动岛主题或使用独立配色
+Match theme	匹配主题
+Monochrome	单色
+Show active app title	显示当前应用标题
+Spacious	宽松
+Start panel layout	开始面板布局
+Start panel theme	开始面板主题
+Start panel transparency	开始面板透明度
+Use the foreground window title beside the clock when the island is idle	灵动岛空闲时在时钟旁显示前台窗口标题
+Search provider	搜索服务提供商
+Choose which website opens web searches	选择用于网页搜索的网站

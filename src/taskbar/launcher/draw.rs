@@ -3,7 +3,7 @@
 //! buttons that turn into menus.
 
 use super::apps::{self, Line};
-use super::layout::{self, COLS, Part, Place, TILE_H};
+use super::layout::{self, Part, Place, TILE_H};
 use super::{Card, Launcher, Link, StartAction, Under, View, What, power};
 use crate::calendar::dates::{Day, Month, week_start};
 use crate::config::Rgba;
@@ -538,19 +538,22 @@ impl Launcher {
         self.heading(p, r, tr("Pinned"));
         self.word_button(p, r, tr("All apps"), GLYPH_ON, StartAction::All);
         self.draw_new(p, r);
-        let grid = layout::grid(r);
-        let content = layout::grid_content(self.pins.len());
+        let style = self.cfg.taskbar.start_layout;
+        let cols = style.columns();
+        let tile_h = style.tile_height();
+        let grid = layout::grid_for(r, style);
+        let content = layout::grid_content_for(self.pins.len(), style);
         self.scroll = self.scroll.clamp(0.0, (content - grid.h).max(0.0));
         if content > grid.h {
-            scroll::report_paged(grid, self.scroll, content, TILE_H);
+            scroll::report_paged(grid, self.scroll, content, tile_h);
         }
         if self.pins.is_empty() {
             let st = TextStyle { size: 12.5, color: p.theme.subtext, align: Align::Center, ..TextStyle::default() };
             p.text(tr("Right-click an app to pin it here"), grid, &st);
             return;
         }
-        let rows = (grid.h / TILE_H).round() as usize;
-        let first = (self.scroll / TILE_H).floor() as usize;
+        let rows = (grid.h / tile_h).round() as usize;
+        let first = (self.scroll / tile_h).floor() as usize;
         // A glow may reach a little out of the grid; rows scrolled out may not.
         let scrolls = content > grid.h;
         if scrolls {
@@ -558,9 +561,9 @@ impl Launcher {
         }
         let held = self.drag.as_ref().filter(|d| d.moving).map(|d| d.entry.clone());
         for row in first..(first + rows + 1) {
-            let pins: Vec<(usize, String)> = self.pins.iter().cloned().enumerate().skip(row * COLS).take(COLS).collect();
+            let pins: Vec<(usize, String)> = self.pins.iter().cloned().enumerate().skip(row * cols).take(cols).collect();
             for (i, entry) in pins {
-                self.part(p, row - first + i % COLS, |s, p| s.draw_placed_pin(p, grid, i, &entry, held.as_deref()));
+                self.part(p, row - first + i % cols, |s, p| s.draw_placed_pin(p, grid, i, &entry, held.as_deref()));
             }
         }
         if scrolls {
@@ -568,8 +571,8 @@ impl Launcher {
         }
         // The one that is dragged is over all others, right at the pointer.
         if let (Some(entry), Some(d)) = (held, self.drag.as_ref()) {
-            let w = grid.w / COLS as f32;
-            let r = RectF { x: d.at.0 - w / 2.0, y: d.at.1 - TILE_H / 2.0, w, h: TILE_H };
+            let w = grid.w / cols as f32;
+            let r = RectF { x: d.at.0 - w / 2.0, y: d.at.1 - tile_h / 2.0, w, h: tile_h };
             self.spots.insert(entry.clone(), (r.x, r.y + self.scroll));
             let name = self.name_of(&entry);
             self.draw_tile(p, r, &Tile { of: Some(&entry), glyph: GLYPH_APP, name: &name, grown: 1.6, plate: PLATE });
@@ -579,21 +582,23 @@ impl Launcher {
     /// What was installed lately, where the pins leave room for it.
     fn draw_new(&mut self, p: &mut Painter, r: RectF) {
         let new = self.new_entries();
-        let Some((head, row)) = layout::new_row(r, self.pins.len()).filter(|_| !new.is_empty()) else { return };
-        let k = self.pins.len().div_ceil(COLS) + 1;
+        let style = self.cfg.taskbar.start_layout;
+        let cols = style.columns();
+        let Some((head, row)) = layout::new_row_for(r, self.pins.len(), style).filter(|_| !new.is_empty()) else { return };
+        let k = self.pins.len().div_ceil(cols) + 1;
         self.part(p, k, |_, p| {
             let st = TextStyle { size: 12.5, weight: 600, color: p.theme.subtext, ..TextStyle::default() };
             p.text(tr("Recently added"), RectF { x: r.x + 22.0, ..head }, &st);
         });
         for (i, entry) in new.into_iter().enumerate() {
-            let r = layout::tile(row, i, COLS);
+            let r = layout::tile_for(row, i, style);
             self.part(p, k + i, |s, p| s.draw_pin(p, r, &entry, Part::Main, PLATE));
         }
     }
 
     /// Pin `i`, where it is on its way to its place; a click finds it there.
     fn draw_placed_pin(&mut self, p: &mut Painter, grid: RectF, i: usize, entry: &str, held: Option<&str>) {
-        let place = layout::tile(grid, i, COLS);
+        let place = layout::tile_for(grid, i, self.cfg.taskbar.start_layout);
         let at = self.spots.entry(entry.to_string()).or_insert((place.x, place.y));
         if !self.animate {
             *at = (place.x, place.y);

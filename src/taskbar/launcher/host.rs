@@ -9,7 +9,7 @@ use windows::Win32::UI::WindowsAndMessaging::{GetForegroundWindow, KillTimer, Se
 use super::layout::{self, PARTS, Part};
 use super::power;
 use super::{Launcher, Todo, What};
-use crate::config::{Opens, TaskbarCfg};
+use crate::config::{Opens, TaskbarCfg, Theme};
 use crate::layout::{RectF, RectI};
 use crate::log;
 use crate::music::MediaSnapshot;
@@ -107,6 +107,22 @@ impl Host {
         }
     }
 
+    /// The Start panel may use its own preset and opacity; Search keeps
+    /// the island's ordinary theme.
+    fn launcher_theme(&self, what: &What) -> Theme {
+        let mut theme = if matches!(what, What::Start) && self.cfg.start_theme != "auto" {
+            crate::config::builtin_theme(&self.cfg.start_theme).unwrap_or_else(|| self.theme.clone())
+        } else {
+            self.theme.clone()
+        };
+        if matches!(what, What::Start) {
+            if let Some(opacity) = self.cfg.start_opacity {
+                theme = theme.with_opacity(opacity);
+            }
+        }
+        theme
+    }
+
     fn open_launcher(&mut self, i: usize, what: What) {
         // Whoever has the keyboard gets it back when nothing is opened.
         let front = unsafe { GetForegroundWindow() };
@@ -127,7 +143,8 @@ impl Host {
             What::Search => spot_rect(size, monitor.rect, s),
         };
         let dev = self.launcher_dev.get_or_insert_with(|| self.dev.apart());
-        match Flyout::pieces(dev, &self.theme, kind_of(what), rect, anchor, s, size, PARTS) {
+        let theme = self.launcher_theme(&what);
+        match Flyout::pieces(dev, &theme, kind_of(what), rect, anchor, s, size, PARTS) {
             Ok(f) => {
                 let hwnd = f.hwnd;
                 l.opened(size, s, side == Side::Top);
@@ -214,13 +231,14 @@ impl Host {
 
     /// Draws the pieces that changed.
     fn draw_launcher(&mut self) {
+        let theme = self.launcher.as_ref().map(|l| self.launcher_theme(&l.what)).unwrap_or_else(|| self.theme.clone());
         let (Some(l), Some(f)) = (self.launcher.as_mut(), self.flyout.as_mut().filter(|f| f.is_launcher())) else { return };
         for (part, place) in l.arrange() {
             if !l.take_mark(part) {
                 continue;
             }
             let mut cursor = None;
-            let res = f.flyout.draw_piece(part.index(), &self.dev, &self.text, &self.theme, |p| {
+            let res = f.flyout.draw_piece(part.index(), &self.dev, &self.text, &theme, |p| {
                 l.draw_part(p, part, place);
                 cursor = p.take_cursor();
             });

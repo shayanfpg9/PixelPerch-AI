@@ -845,3 +845,17 @@ Pin lyrics over maximised windows	Закрепить текст песни по�
 Keep closed-island lyrics visible instead of shrinking to a thin line	Закрытый остров продолжает показывать текст песни вместо того, чтобы сворачиваться в тонкую линию
 Stay visible on notifications	Оставлять видимой при уведомлениях
 With Auto-hide on: keep the dock out while an app has an unread notification or flashes	При включённом автоскрытии: держать панель открытой, пока у приложения есть непрочитанное уведомление или оно мигает
+Adjust how much of the desktop shows through the Start panel	Настройте, насколько рабочий стол виден сквозь меню «Пуск»
+Choose a denser grid or larger app tiles	Выберите более плотную сетку или увеличенные плитки приложений
+Comfortable	Стандартный
+Follow the island theme or use an independent colour preset	Использовать тему островка или отдельную цветовую палитру
+Match theme	Как в теме
+Monochrome	Монохромный
+Show active app title	Показывать заголовок активного приложения
+Spacious	Просторный
+Start panel layout	Макет меню «Пуск»
+Start panel theme	Тема меню «Пуск»
+Start panel transparency	Прозрачность меню «Пуск»
+Use the foreground window title beside the clock when the island is idle	Показывать заголовок активного окна рядом с часами, когда островок неактивен
+Search provider	Поисковая система
+Choose which website opens web searches	Выберите сайт для поиска в интернете

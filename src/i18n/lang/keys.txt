@@ -20,6 +20,7 @@ Add a reminder, e.g. Meeting 15:30
 Add a task, e.g. Pay rent friday
 Add a time, like 6pm or tomorrow
 Add your own
+Adjust how much of the desktop shows through the Start panel
 Airplane mode
 All
 All apps
@@ -75,6 +76,7 @@ Change
 Changing…
 Check for updates
 Checking the link…
+Choose a denser grid or larger app tiles
 Choose files
 City
 Clear
@@ -110,6 +112,7 @@ Cloudy
 Color filters
 Colors
 Colours of the island
+Comfortable
 Compact status icons
 Connect
 Connected
@@ -190,6 +193,7 @@ Folder with 1 item
 Folder with 10,000 items or more
 Folder with {} items
 Follow mouse
+Follow the island theme or use an independent colour preset
 Fonts
 For the weather in the Widgets tab
 Force end
@@ -313,6 +317,7 @@ Magnifier
 Main screen
 Make it…
 Make them… (one PDF for all)
+Match theme
 Maximised and snapped windows stop below it
 Measuring…
 Memory
@@ -329,6 +334,7 @@ Mobile hotspot
 Mobile hotspot isn't available on this connection
 Mono
 Mono audio
+Monochrome
 Month
 More Bluetooth settings
 More Wi-Fi settings
@@ -558,6 +564,7 @@ Settings, notes, tasks and reminders in one file
 Shape
 Show Windows taskbar
 Show Windows' taskbar
+Show active app title
 Show desktop
 Show hidden icons
 Show in folder
@@ -587,12 +594,16 @@ Sound on the dock
 Sound output
 Space
 Space between an island dock and the screen edge
+Spacious
 Speakers
 Start
 Start at the top and add below, or centred along the side
 Start button
 Start on the dock
 Start opens
+Start panel layout
+Start panel theme
+Start panel transparency
 Start settings
 Start with Windows
 Startup apps
@@ -715,6 +726,7 @@ Updated
 Updates
 Updates come from the Microsoft Store
 Use PixelPerch's taskbar
+Use the foreground window title beside the clock when the island is idle
 VPN
 Version {}
 View account
@@ -838,3 +850,5 @@ under 1 min
 {}d
 {}h
 {}m
+Choose which website opens web searches
+Search provider

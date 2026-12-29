@@ -52,7 +52,24 @@ const DETAIL_W: f32 = 190.0;
 const SHOW_W: f32 = 26.0;
 /// Room in the field for a long path.
 const MOST_TYPED: usize = 1024;
-const WEB: &str = "https://www.google.com/search?q=";
+const WEB_GOOGLE: &str = "https://www.google.com/search?q=";
+const WEB_DUCKDUCKGO: &str = "https://duckduckgo.com/?q=";
+const WEB_BING: &str = "https://www.bing.com/search?q=";
+const WEB_BRAVE: &str = "https://search.brave.com/search?q=";
+const WEB_ECOSIA: &str = "https://www.ecosia.org/search?q=";
+const WEB_STARTPAGE: &str = "https://www.startpage.com/sp/search?query=";
+
+fn web_search_url(provider: &str, words: &str) -> String {
+    let base = match provider {
+        "duckduckgo" => WEB_DUCKDUCKGO,
+        "bing" => WEB_BING,
+        "brave" => WEB_BRAVE,
+        "ecosia" => WEB_ECOSIA,
+        "startpage" => WEB_STARTPAGE,
+        _ => WEB_GOOGLE,
+    };
+    format!("{base}{}", url_encode(words))
+}
 
 const GLYPH_SEARCH: char = '\u{E721}';
 const GLYPH_APP: char = '\u{ECAA}';
@@ -209,6 +226,8 @@ pub struct SearchPanel {
     many: Vec<String>,
     shell: Option<Shell>,
     index: Option<Files>,
+    /// The chosen web provider, refreshed from config whenever Search opens.
+    provider: String,
 }
 
 fn faint(c: Rgba, a: u8) -> Rgba {
@@ -286,6 +305,23 @@ fn glyph_of(t: &Target) -> char {
     }
 }
 
+/// A compact, provider-specific monogram instead of a generic web glyph.
+fn draw_target_icon(p: &mut Painter, target: &Target, r: RectF, color: Rgba, provider: &str) {
+    if matches!(target, Target::Web(_)) {
+        let (mark, tint) = match provider {
+            "duckduckgo" => ("D", Rgba(0xDE, 0x58, 0x24, 0xFF)),
+            "bing" => ("b", Rgba(0x00, 0xA4, 0xEF, 0xFF)),
+            "brave" => ("B", Rgba(0xFB, 0x54, 0x28, 0xFF)),
+            "ecosia" => ("E", Rgba(0x36, 0x9B, 0x55, 0xFF)),
+            "startpage" => ("S", Rgba(0x5B, 0x68, 0xC8, 0xFF)),
+            _ => ("G", Rgba(0x42, 0x85, 0xF4, 0xFF)),
+        };
+        p.text(mark, r, &TextStyle { size: r.h * 0.88, weight: 700, color: tint, align: Align::Center, ..TextStyle::default() });
+    } else {
+        p.icon(glyph_of(target), r, 14.0, color);
+    }
+}
+
 /// Brings an already-running window of `id` to the front, or launches it
 /// when it isn't running, is an app of many windows, or a `new` one is asked
 /// for; all on a worker thread so pressing Enter never blocks the UI thread.
@@ -305,7 +341,7 @@ pub fn open_app(id: &str, name: &str, new: bool, many: &[String]) -> bool {
 }
 
 /// False when it couldn't be opened.
-fn open(t: &Target, name: &str, new: bool, many: &[String]) -> bool {
+fn open(t: &Target, name: &str, new: bool, many: &[String], provider: &str) -> bool {
     unsafe {
         // What opens may come to the front.
         let _ = AllowSetForegroundWindow(ASFW_ANY);
@@ -321,7 +357,7 @@ fn open(t: &Target, name: &str, new: bool, many: &[String]) -> bool {
         }
         Target::File(path) => return pins::launch(path),
         Target::Page(address) => system::open(&pages::tool_path(address).unwrap_or_else(|| address.to_string())),
-        Target::Web(words) => system::open(&format!("{WEB}{}", url_encode(words))),
+        Target::Web(words) => system::open(&web_search_url(provider, words)),
         // Copied by `run`, which has the window the clipboard needs.
         Target::Answer(_) => return false,
     }
@@ -522,7 +558,7 @@ impl SearchPanel {
         let icon = RectF { x: inner.x + 11.0, y: r.y + (r.h - DOCK_ROW_ICON) / 2.0, w: DOCK_ROW_ICON, h: DOCK_ROW_ICON };
         match icon_of(&f.target).and_then(|of| self.icons.get(&of)) {
             Some(pic) => p.picture(pic, icon, true),
-            None => p.icon(glyph_of(&f.target), icon, 15.0, ink),
+            None => draw_target_icon(p, &f.target, icon, ink, &self.provider),
         }
         let x = icon.x + icon.w + 13.0;
         let mut right = r.x + r.w - 14.0;
@@ -693,7 +729,7 @@ impl SearchPanel {
                 true
             }
             Target::Answer(answer) => copy_answer(answer, ctx.hwnd),
-            t => open(t, &f.name, show, &self.many),
+            t => open(t, &f.name, show, &self.many, &self.provider),
         };
         self.selected = i;
         self.failed = !opened;
@@ -797,7 +833,7 @@ impl SearchPanel {
         let color = p.theme.subtext;
         match icon_of(&f.target).and_then(|of| self.icons.get(&of)) {
             Some(pic) => p.picture(pic, icon, false),
-            None => p.icon(glyph_of(&f.target), icon, 14.0, color),
+            None => draw_target_icon(p, &f.target, icon, color, &self.provider),
         }
         icon.x + ICON + 10.0
     }
@@ -822,6 +858,7 @@ impl Panel for SearchPanel {
         // Apps may have been installed since; the old list serves meanwhile.
         shell.apps();
         self.many = ctx.cfg.search.new_window.clone();
+        self.provider = ctx.cfg.search.provider.clone();
         self.forget_windows();
         self.index.get_or_insert_with(|| Files::start(ctx.tx.clone(), self.place.tell()));
         if !self.recent.is_loaded() {
@@ -981,6 +1018,16 @@ impl Panel for SearchPanel {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn web_search_urls_use_the_selected_provider_and_encode_words() {
+        assert_eq!(web_search_url("duckduckgo", "pixel perch"), "https://duckduckgo.com/?q=pixel%20perch");
+        assert_eq!(web_search_url("bing", "hello world"), "https://www.bing.com/search?q=hello%20world");
+        assert_eq!(web_search_url("brave", "rust"), "https://search.brave.com/search?q=rust");
+        assert_eq!(web_search_url("ecosia", "trees"), "https://www.ecosia.org/search?q=trees");
+        assert_eq!(web_search_url("startpage", "privacy"), "https://www.startpage.com/sp/search?query=privacy");
+        assert_eq!(web_search_url("unknown", "rust"), "https://www.google.com/search?q=rust");
+    }
 
     #[test]
     fn the_docks_search_has_a_history_of_its_own() {

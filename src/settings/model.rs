@@ -3,7 +3,7 @@
 
 use std::ops::Range;
 
-use crate::config::{Backdrop, Rgba, BarApps, BatteryOpens, QuickButton, StartLogo, BarEdge, BarHide, BarMonitors, BarShape, BarSpeed, BarWidth, ClockDate, Config, Dodge, FollowMode, Idle, OpenOn, Opens, PANELS, Shape, SortBy, VerticalAlign, with_panel};
+use crate::config::{Backdrop, Rgba, BarApps, BatteryOpens, QuickButton, StartLogo, StartLayout, BarEdge, BarHide, BarMonitors, BarShape, BarSpeed, BarWidth, ClockDate, Config, Dodge, FollowMode, Idle, OpenOn, Opens, PANELS, Shape, SortBy, VerticalAlign, with_panel};
 use crate::i18n::Lang;
 use crate::layout::{OPEN_WIDTH_MIN, SLIM_H_MAX, SLIM_H_MIN};
 use crate::panels::PanelId;
@@ -18,6 +18,14 @@ fn panel_words(id: PanelId) -> &'static str {
 }
 
 const SEARCH_KEYS: &[(&str, &str)] = &[("alt+space", k!("Alt+Space")), ("ctrl+space", k!("Ctrl+Space")), ("off", k!("Off"))];
+const SEARCH_PROVIDERS: &[(&str, &str)] = &[
+    ("google", "Google"),
+    ("duckduckgo", "DuckDuckGo"),
+    ("bing", "Bing"),
+    ("brave", "Brave Search"),
+    ("ecosia", "Ecosia"),
+    ("startpage", "Startpage"),
+];
 const SHOT_KEYS: &[(&str, &str)] = &[("ctrl+printscreen", k!("Ctrl+Print Screen")), ("ctrl+shift+s", k!("Ctrl+Shift+S")), ("off", k!("Off"))];
 const ISLAND_KEYS: &[(&str, &str)] = &[("alt+`", k!("Alt+`")), ("ctrl+shift+space", k!("Ctrl+Shift+Space")), ("off", k!("Off"))];
 
@@ -279,6 +287,7 @@ pub fn pages() -> Vec<Page> {
                 row(k!("Closed width"), "", slider("island", "collapsed_w", 140.0, 320.0, 2.0, "", |c| c.island.collapsed_w)).apart(),
                 row(k!("Closed height"), "", slider("island", "collapsed_h", 26.0, 44.0, 1.0, "", |c| c.island.collapsed_h)),
                 row(k!("Clock size"), "", slider("island", "clock_size", crate::config::CLOCK_SIZE_MIN, crate::config::CLOCK_SIZE_MAX, 5.0, "%", |c| c.island.clock_size)),
+                row(k!("Show active app title"), k!("Use the foreground window title beside the clock when the island is idle"), toggle("island", "app_title", |c| c.island.app_title)),
                 row(k!("Open width"), "", slider("island", "expanded_w", OPEN_WIDTH_MIN, 800.0, 10.0, "", |c| c.island.expanded_w)),
                 row(k!("Open height"), "", slider("island", "expanded_h", 200.0, 400.0, 10.0, "", |c| c.island.expanded_h)),
                 row(k!("Closed corners"), "", slider("island", "radius_collapsed", 4.0, 22.0, 1.0, "", |c| c.island.radius_collapsed)).apart(),
@@ -486,6 +495,66 @@ pub fn pages() -> Vec<Page> {
                     k!("PixelPerch's own has your pins, all apps, your account and power"),
                     Control::Choice { table: "taskbar", key: "start_opens", options: OPENS, get: |c| opens(c.taskbar.start_opens) },
                 ),
+
+                row(
+                    k!("Start panel theme"),
+                    k!("Follow the island theme or use an independent colour preset"),
+                    Control::Choice {
+                        table: "taskbar",
+                        key: "start_theme",
+                        options: &[
+                            ("auto", k!("Match theme")),
+                            ("glass", k!("Glass")),
+                            ("wallpaper", k!("Wallpaper")),
+                            ("mono", k!("Monochrome")),
+                            ("black", k!("Black")),
+                            ("graphite", k!("Graphite")),
+                            ("light", k!("Light")),
+                            ("ocean", k!("Ocean")),
+                            ("forest", k!("Forest")),
+                            ("sunset", k!("Sunset")),
+                            ("rose", k!("Rose")),
+                            ("violet", k!("Violet")),
+                        ],
+                        get: |c| match c.taskbar.start_theme.as_str() {
+                            "glass" => "glass",
+                            "wallpaper" => "wallpaper",
+                            "mono" => "mono",
+                            "black" => "black",
+                            "graphite" => "graphite",
+                            "light" => "light",
+                            "ocean" => "ocean",
+                            "forest" => "forest",
+                            "sunset" => "sunset",
+                            "rose" => "rose",
+                            "violet" => "violet",
+                            _ => "auto",
+                        },
+                    },
+                ).apart(),
+                row(
+                    k!("Start panel transparency"),
+                    k!("Adjust how much of the desktop shows through the Start panel"),
+                    slider("taskbar", "start_opacity", 20.0, 100.0, 5.0, "%", |c| c.taskbar.start_opacity.unwrap_or_else(|| c.active_theme().opacity()).clamp(20.0, 100.0)),
+                ),
+                row(
+                    k!("Start panel layout"),
+                    k!("Choose a denser grid or larger app tiles"),
+                    Control::Choice {
+                        table: "taskbar",
+                        key: "start_layout",
+                        options: &[
+                            ("comfortable", k!("Comfortable")),
+                            ("compact", k!("Compact")),
+                            ("spacious", k!("Spacious")),
+                        ],
+                        get: |c| match c.taskbar.start_layout {
+                            StartLayout::Compact => "compact",
+                            StartLayout::Spacious => "spacious",
+                            StartLayout::Comfortable => "comfortable",
+                        },
+                    },
+                ).apart(),
                 row(
                     k!("Search opens"),
                     k!("PixelPerch's own keeps its history apart from the island's"),
@@ -570,6 +639,23 @@ pub fn pages() -> Vec<Page> {
                             get: |c| chosen_key(SEARCH_KEYS, c.search.key),
                         },
                     ).apart(),
+                    row(
+                        k!("Search provider"),
+                        k!("Choose which website opens web searches"),
+                        Control::Choice {
+                            table: "search",
+                            key: "provider",
+                            options: SEARCH_PROVIDERS,
+                            get: |c| match c.search.provider.as_str() {
+                                "duckduckgo" => "duckduckgo",
+                                "bing" => "bing",
+                                "brave" => "brave",
+                                "ecosia" => "ecosia",
+                                "startpage" => "startpage",
+                                _ => "google",
+                            },
+                        },
+                    ),
                     row(
                         k!("Screenshot key"),
                         k!("Pick an area or a window, from any app"),

@@ -845,3 +845,17 @@ Pin lyrics over maximised windows	अधिकतम आकार की वि�
 Keep closed-island lyrics visible instead of shrinking to a thin line	बंद आइलैंड को पतली लाइन में समेटने के बजाय उस पर गाने के बोल दिखाते रहें
 Stay visible on notifications	सूचनाओं पर दृश्यमान रहें
 With Auto-hide on: keep the dock out while an app has an unread notification or flashes	ऑटो-हाइड चालू होने पर: जब तक किसी ऐप में अपठित सूचना हो या वह फ़्लैश कर रहा हो, डॉक को बाहर रखें
+Adjust how much of the desktop shows through the Start panel	Start पैनल के आर-पार डेस्कटॉप कितना दिखे, इसे समायोजित करें
+Choose a denser grid or larger app tiles	अधिक सघन ग्रिड या बड़े ऐप टाइल चुनें
+Comfortable	संतुलित
+Follow the island theme or use an independent colour preset	Island की थीम अपनाएँ या अलग रंग प्रीसेट चुनें
+Match theme	थीम से मिलाएँ
+Monochrome	मोनोक्रोम
+Show active app title	सक्रिय ऐप का शीर्षक दिखाएँ
+Spacious	खुला-खुला
+Start panel layout	Start पैनल लेआउट
+Start panel theme	Start पैनल थीम
+Start panel transparency	Start पैनल पारदर्शिता
+Use the foreground window title beside the clock when the island is idle	Island निष्क्रिय होने पर घड़ी के पास सामने वाली विंडो का शीर्षक दिखाएँ
+Search provider	खोज प्रदाता
+Choose which website opens web searches	वेब खोजों के लिए वेबसाइट चुनें

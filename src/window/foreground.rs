@@ -17,7 +17,7 @@ use windows::Win32::Graphics::Gdi::{HMONITOR, MONITOR_DEFAULTTONEAREST, MonitorF
 use windows::Win32::System::SystemInformation::GetTickCount64;
 use windows::Win32::UI::Accessibility::{HWINEVENTHOOK, SetWinEventHook, UnhookWinEvent};
 use windows::Win32::UI::WindowsAndMessaging::{
-    EVENT_OBJECT_LOCATIONCHANGE, EVENT_SYSTEM_FOREGROUND, EVENT_SYSTEM_MINIMIZEEND, EVENT_SYSTEM_MINIMIZESTART, EnumWindows, GWL_EXSTYLE, GWL_STYLE, GetForegroundWindow, GetWindowLongW, GetWindowRect,
+    EVENT_OBJECT_LOCATIONCHANGE, EVENT_OBJECT_NAMECHANGE, EVENT_SYSTEM_FOREGROUND, EVENT_SYSTEM_MINIMIZEEND, EVENT_SYSTEM_MINIMIZESTART, EnumWindows, GWL_EXSTYLE, GWL_STYLE, GetForegroundWindow, GetWindowLongW, GetWindowRect,
     GetWindowThreadProcessId, IsIconic, IsWindowArranged, IsWindowVisible, IsZoomed, OBJID_WINDOW, PostMessageW, WINEVENT_OUTOFCONTEXT,
     WINEVENT_SKIPOWNPROCESS, WS_CAPTION, WS_EX_TOPMOST, WS_THICKFRAME,
 };
@@ -34,6 +34,7 @@ thread_local! {
     static FG_HOOK: Cell<isize> = const { Cell::new(0) };
     static MIN_HOOK: Cell<isize> = const { Cell::new(0) };
     static LOC_HOOK: Cell<isize> = const { Cell::new(0) };
+    static NAME_HOOK: Cell<isize> = const { Cell::new(0) };
     static LOC_PID: Cell<u32> = const { Cell::new(0) };
     static MOVED_AT: Cell<u64> = const { Cell::new(0) };
 }
@@ -147,6 +148,16 @@ fn post() {
     }
 }
 
+/// A foreground window's title changed without its HWND changing.
+fn post_title() {
+    let h = TARGET.with(|t| t.get());
+    if h != 0 {
+        unsafe {
+            let _ = PostMessageW(Some(HWND(h as *mut _)), WM_APP_FOREGROUND, WPARAM(1), LPARAM(0));
+        }
+    }
+}
+
 /// Re-scopes the location hook to the current foreground window's process.
 /// Uses `hint` if `GetForegroundWindow()` is momentarily null during activation.
 fn rehook_location_for(hint: Option<HWND>) {
@@ -164,9 +175,11 @@ fn rehook_location_for(hint: Option<HWND>) {
         if pid == LOC_PID.with(|p| p.get()) && LOC_HOOK.with(|h| h.get()) != 0 {
             return;
         }
-        let old = LOC_HOOK.with(|h| h.replace(0));
-        if old != 0 {
-            let _ = UnhookWinEvent(HWINEVENTHOOK(old as *mut _));
+        for hook in [&LOC_HOOK, &NAME_HOOK] {
+            let old = hook.with(|h| h.replace(0));
+            if old != 0 {
+                let _ = UnhookWinEvent(HWINEVENTHOOK(old as *mut _));
+            }
         }
         LOC_PID.with(|p| p.set(pid));
         if pid == 0 {
@@ -182,6 +195,16 @@ fn rehook_location_for(hint: Option<HWND>) {
             WINEVENT_OUTOFCONTEXT | WINEVENT_SKIPOWNPROCESS,
         );
         LOC_HOOK.with(|c| c.set(h.0 as isize));
+        let h = SetWinEventHook(
+            EVENT_OBJECT_NAMECHANGE,
+            EVENT_OBJECT_NAMECHANGE,
+            None,
+            Some(on_event),
+            pid,
+            0,
+            WINEVENT_OUTOFCONTEXT | WINEVENT_SKIPOWNPROCESS,
+        );
+        NAME_HOOK.with(|c| c.set(h.0 as isize));
     }
 }
 
@@ -210,8 +233,13 @@ unsafe extern "system" fn on_event(
         post();
         return;
     }
+    // A title can change while the same window remains in front.
+    if event == EVENT_OBJECT_NAMECHANGE && id_object == OBJID_WINDOW.0 && id_child == 0 && hwnd == unsafe { GetForegroundWindow() } {
+        post_title();
+        return;
+    }
     // Location: only the foreground window itself, not carets/cursors/children.
-    if id_object == OBJID_WINDOW.0 && id_child == 0 && hwnd == unsafe { GetForegroundWindow() } {
+    if event == EVENT_OBJECT_LOCATIONCHANGE && id_object == OBJID_WINDOW.0 && id_child == 0 && hwnd == unsafe { GetForegroundWindow() } {
         let now = unsafe { GetTickCount64() };
         if look_at_move(MOVED_AT.get(), now) {
             MOVED_AT.set(now);
@@ -245,7 +273,7 @@ pub fn start(hwnd: HWND) {
 
 /// Stops watching (hide_in_fullscreen and dodge both off, or shutdown).
 pub fn stop() {
-    for hook in [&FG_HOOK, &MIN_HOOK, &LOC_HOOK] {
+    for hook in [&FG_HOOK, &MIN_HOOK, &LOC_HOOK, &NAME_HOOK] {
         let old = hook.with(|h| h.replace(0));
         if old != 0 {
             unsafe {

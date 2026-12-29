@@ -185,6 +185,8 @@ pub struct IslandCfg {
     pub dodge: Dodge,
     pub idle: Idle,
     pub clock_date: ClockDate,
+    /// Shows the foreground app's window title beside the closed clock.
+    pub app_title: bool,
     pub slim_w: f32,
     pub slim_h: f32,
     /// The closed island in its theme's colour, solid: what is behind it
@@ -240,6 +242,7 @@ impl Default for IslandCfg {
             dodge: Dodge::Slim,
             idle: Idle::Clock,
             clock_date: ClockDate::Day,
+            app_title: true,
             slim_w: 120.0,
             slim_h: 6.0,
             solid: false,
@@ -296,7 +299,7 @@ impl Theme {
 
     /// The same colours, `percent` solid: all of it is one plain colour, less
     /// is glass, also for a theme that was plain.
-    fn with_opacity(&self, percent: f32) -> Theme {
+    pub fn with_opacity(&self, percent: f32) -> Theme {
         let a = (percent.clamp(OPACITY_MIN, 100.0) * 2.55).round() as u8;
         let backdrop = if a == 0xFF { Backdrop::Solid } else { Backdrop::Glass };
         Theme { backdrop, tint: Rgba(self.tint.0, self.tint.1, self.tint.2, a), chosen: true, ..self.clone() }
@@ -370,6 +373,11 @@ fn builtin_themes() -> [(&'static str, Theme); 11] {
         ("rose", glass((0x34, 0x13, 0x28), Rgba(0xFF, 0x98, 0xC8, 0xFF))),
         ("violet", glass((0x22, 0x18, 0x3A), Rgba(0xBE, 0xA6, 0xFF, 0xFF))),
     ]
+}
+
+/// A built-in theme by name, for components with their own appearance.
+pub fn builtin_theme(name: &str) -> Option<Theme> {
+    builtin_themes().into_iter().find_map(|(n, theme)| (n == name).then_some(theme))
 }
 
 #[derive(Clone, Debug, PartialEq, Deserialize)]
@@ -495,6 +503,45 @@ pub enum VerticalAlign {
     Centre,
     /// From the top: new apps are added below the last one.
     Top,
+}
+
+/// The Start panel's grid density and proportions.
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Deserialize, Default)]
+#[serde(rename_all = "lowercase")]
+pub enum StartLayout {
+    /// The original five-column layout.
+    #[default]
+    Comfortable,
+    /// More apps in smaller tiles.
+    Compact,
+    /// Fewer, larger app tiles.
+    Spacious,
+}
+
+impl StartLayout {
+    pub const fn columns(self) -> usize {
+        match self {
+            StartLayout::Comfortable => 5,
+            StartLayout::Compact => 6,
+            StartLayout::Spacious => 4,
+        }
+    }
+
+    pub const fn tile_height(self) -> f32 {
+        match self {
+            StartLayout::Comfortable => 94.0,
+            StartLayout::Compact => 78.0,
+            StartLayout::Spacious => 112.0,
+        }
+    }
+
+    pub const fn width(self) -> f32 {
+        match self {
+            StartLayout::Comfortable => 780.0,
+            StartLayout::Compact => 720.0,
+            StartLayout::Spacious => 900.0,
+        }
+    }
 }
 
 /// Which monitors get a taskbar (or its tray icons).
@@ -751,6 +798,12 @@ pub struct TaskbarCfg {
     pub win_keys: bool,
     /// The dock's own Start has these pins (as `pinned`); absent: the dock's.
     pub start_pinned: Option<Vec<String>>,
+    /// Start panel theme: `auto` follows the island, otherwise a built-in name.
+    pub start_theme: String,
+    /// An optional independent Start-panel opacity, in percent.
+    pub start_opacity: Option<f32>,
+    /// Density and proportions of the Start app grid.
+    pub start_layout: StartLayout,
     /// Fitted to its contents, or the screen's whole width (#21).
     pub width: BarWidth,
     /// The time and date on the dock too (the notch shows them when idle).
@@ -820,6 +873,9 @@ impl Default for TaskbarCfg {
             search_opens: Opens::Windows,
             win_keys: true,
             start_pinned: None,
+            start_theme: "auto".into(),
+            start_opacity: None,
+            start_layout: StartLayout::Comfortable,
             width: BarWidth::Fit,
             clock: false,
             wheel_volume: false,
@@ -984,6 +1040,8 @@ impl Default for PreviewCfg {
 pub struct SearchCfg {
     /// Opens the Search tab from any app.
     pub key: Hotkey,
+    /// Website used when a web result is opened from Search.
+    pub provider: String,
     /// Programs that open a new window from Search while they run, besides
     /// the well-known ones: `["notepad.exe"]`.
     pub new_window: Vec<String>,
@@ -991,7 +1049,7 @@ pub struct SearchCfg {
 
 impl Default for SearchCfg {
     fn default() -> Self {
-        Self { key: Hotkey::parse("alt+space").unwrap_or_default(), new_window: Vec::new() }
+        Self { key: Hotkey::parse("alt+space").unwrap_or_default(), provider: "google".into(), new_window: Vec::new() }
     }
 }
 
@@ -1185,6 +1243,25 @@ mod tests {
         let t = Config::default().taskbar;
         assert!(!t.enabled && !t.preview);
         assert_eq!((t.monitors, t.edge, t.height, t.pinned.clone()), (BarMonitors::All, BarEdge::Auto, 48.0, None));
+    }
+
+    #[test]
+    fn the_active_app_title_is_on_by_default_and_can_be_disabled() {
+        assert!(Config::default().island.app_title);
+        assert!(!parse("[island]\napp_title = false").unwrap().island.app_title);
+    }
+
+    #[test]
+    fn start_appearance_defaults_and_custom_settings_parse() {
+        let defaults = Config::default().taskbar;
+        assert_eq!(defaults.start_theme, "auto");
+        assert_eq!(defaults.start_opacity, None);
+        assert_eq!(defaults.start_layout, StartLayout::Comfortable);
+
+        let cfg = parse("[taskbar]\nstart_theme = \"ocean\"\nstart_opacity = 65.0\nstart_layout = \"compact\"").unwrap();
+        assert_eq!(cfg.taskbar.start_theme, "ocean");
+        assert_eq!(cfg.taskbar.start_opacity, Some(65.0));
+        assert_eq!(cfg.taskbar.start_layout, StartLayout::Compact);
     }
 
     #[test]

@@ -13,10 +13,10 @@ use windows::Foundation::Numerics::Vector2;
 use windows::Win32::Foundation::{CloseHandle, HANDLE, HWND, LPARAM, LRESULT, POINT, WPARAM};
 use windows::Win32::System::SystemInformation::GetTickCount64;
 use windows::Win32::UI::Input::Ime::{GCS_COMPSTR, GCS_RESULTSTR, IME_COMPOSITION_STRING, ISC_SHOWUICOMPOSITIONWINDOW, ImmGetCompositionStringW, ImmGetContext, ImmReleaseContext};
-use windows::Win32::UI::Input::KeyboardAndMouse::{GetCapture, ReleaseCapture, SetCapture, TME_LEAVE, TRACKMOUSEEVENT, TrackMouseEvent, VIRTUAL_KEY, VK_BACK, VK_LWIN};
+use windows::Win32::UI::Input::KeyboardAndMouse::{GetCapture, GetKeyState, ReleaseCapture, SetCapture, TME_LEAVE, TRACKMOUSEEVENT, TrackMouseEvent, VIRTUAL_KEY, VK_BACK, VK_CONTROL, VK_LWIN, VK_SHIFT, VK_TAB};
 use windows::Win32::UI::Shell::ShellExecuteW;
 use windows::Win32::UI::WindowsAndMessaging::{
-    GetCursorPos, HWND_TOPMOST, KillTimer, PostMessageW, RegisterWindowMessageW, SW_HIDE, SW_SHOWNOACTIVATE,
+    GetCursorPos, GetForegroundWindow, HWND_TOPMOST, KillTimer, PostMessageW, RegisterWindowMessageW, SW_HIDE, SW_SHOWNOACTIVATE,
     SPI_SETDESKWALLPAPER, SW_SHOWNORMAL, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SetTimer, SetWindowPos, ShowWindow, WM_CAPTURECHANGED, WM_DISPLAYCHANGE, WM_DPICHANGED, WM_SETTINGCHANGE, WM_LBUTTONDOWN,
     WM_LBUTTONUP,
     DefWindowProcW, WM_CHAR, WM_CLIPBOARDUPDATE, WM_IME_COMPOSITION, WM_IME_ENDCOMPOSITION, WM_IME_REQUEST, WM_IME_SETCONTEXT, WM_KILLFOCUS, WM_IME_STARTCOMPOSITION, WM_CLOSE, WM_HOTKEY, WM_KEYDOWN, WM_MOUSEMOVE, WM_SYSCHAR, WM_SYSKEYUP, WM_MOUSEWHEEL, WM_MOUSEHWHEEL, WM_RBUTTONUP, WM_TIMER,
@@ -183,6 +183,9 @@ pub struct App {
     monitor_count: usize,
     size: SizeClass,
     presence: Presence,
+    /// The active window whose title may be shown in the closed Notch.
+    foreground_hwnd: isize,
+    active_title: Option<String>,
     dwell: HoverDwell,
     /// Where the window currently is (physical px).
     window_rect: RectI,
@@ -495,10 +498,11 @@ fn draw_indicator(p: &mut Painter, ind: &crate::panels::StripIndicator, slot: Re
 
 /// The closed island with nothing going on: the time, the day (or what is
 /// left of a running timer), and a dot for unread notifications.
-fn draw_idle(p: &mut Painter, area: RectF, theme: &crate::config::Theme, date: ClockDate, dot: Option<crate::panels::StripIndicator>, countdown: Option<String>, scale: f32) {
+fn draw_idle(p: &mut Painter, area: RectF, theme: &crate::config::Theme, date: ClockDate, dot: Option<crate::panels::StripIndicator>, countdown: Option<String>, active_title: Option<&str>, scale: f32) {
     let time = clock::clock_text().0;
-    let soft_color = if countdown.is_some() { theme.accent } else { theme.subtext };
-    let day = countdown.unwrap_or_else(|| clock::day_text(date));
+    let use_title = countdown.is_none() && active_title.is_some();
+    let soft_color = if countdown.is_some() || use_title { theme.accent } else { theme.subtext };
+    let day = countdown.or_else(|| active_title.map(str::to_string)).unwrap_or_else(|| clock::day_text(date));
     let base_text = IDLE_TEXT * scale;
     let base_gap = IDLE_GAP * scale;
     let base_pad = IDLE_PAD * scale;
@@ -670,6 +674,11 @@ impl App {
         crate::music::session::set_player(&cfg.music.player);
         crate::screentime::watch::set_keep(cfg.screentime.keep.days());
         let panels = arrange_panels(&panel_ids(&cfg), Vec::new(), &tx);
+        let foreground = unsafe { GetForegroundWindow() };
+        let foreground_hwnd = foreground.0 as isize;
+        let active_title = (!foreground.is_invalid())
+            .then(|| crate::taskbar::winwatch::title_of(foreground))
+            .filter(|title| !title.trim().is_empty());
         config::watch::spawn(config::data_dir(), tx.clone());
         crate::render::lost::tell(hwnd);
         let mut app = App {
@@ -689,6 +698,8 @@ impl App {
             monitor_count: monitors::enumerate().len(),
             size: SizeClass::Collapsed,
             presence: Presence::Normal,
+            foreground_hwnd,
+            active_title,
             dwell: HoverDwell::default(),
             window_rect: RectI::default(),
             target_rect: RectI::default(),
@@ -1332,6 +1343,7 @@ impl App {
         let clock_on = self.cfg.current.music.clock;
         let date = self.cfg.current.island.clock_date;
         let clock_scale = self.cfg.current.island.clock_scale();
+        let active_title = self.cfg.current.island.app_title.then(|| self.active_title.clone()).flatten();
         let panels = &mut self.panels;
         let mut hits = Vec::new();
         let mut shapes = Vec::new();
@@ -1359,7 +1371,7 @@ impl App {
                 }
                 SizeClass::Idle => {
                     let dot = panels.iter().find_map(|p| p.strip_indicator());
-                    draw_idle(p, full, &theme, date, dot, panels.iter().find_map(|p| p.countdown()), clock_scale);
+                    draw_idle(p, full, &theme, date, dot, panels.iter().find_map(|p| p.countdown()), active_title.as_deref(), clock_scale);
                 }
                 SizeClass::Level | SizeClass::Popup if popup_kind.is_some() => {
                     if let Some(k) = &popup_kind {
@@ -1378,7 +1390,7 @@ impl App {
                             LiveMiddle::TitleAndClock => draw_live_title_and_clock(p, full, l, &theme),
                             LiveMiddle::Clock => {
                                 let dot = panels.iter().find_map(|p| p.strip_indicator());
-                                draw_idle(p, live_title_area(full), &theme, date, dot, panels.iter().find_map(|p| p.countdown()), 1.0);
+                                draw_idle(p, live_title_area(full), &theme, date, dot, panels.iter().find_map(|p| p.countdown()), None, 1.0);
                             }
                             LiveMiddle::Empty => {}
                         }
@@ -2167,7 +2179,7 @@ impl App {
     /// Foreground hooks run only when something depends on them.
     fn update_foreground_watch(&self) {
         let i = &self.cfg.current.island;
-        if i.hide_in_fullscreen || i.fullscreen_clock || i.dodge != Dodge::Off || taskbar::enabled() {
+        if i.app_title || i.hide_in_fullscreen || i.fullscreen_clock || i.dodge != Dodge::Off || taskbar::enabled() {
             foreground::start(self.hwnd());
         } else {
             foreground::stop();
@@ -2523,6 +2535,19 @@ impl App {
                 Some(LRESULT(0))
             }
             WM_APP_FOREGROUND => {
+                // Read the title when the foreground HWND changes or a
+                // foreground-window name-change notification arrives.
+                let foreground = unsafe { GetForegroundWindow() };
+                let foreground_hwnd = foreground.0 as isize;
+                if foreground_hwnd != self.foreground_hwnd || wparam.0 != 0 {
+                    self.foreground_hwnd = foreground_hwnd;
+                    self.active_title = (!foreground.is_invalid())
+                        .then(|| crate::taskbar::winwatch::title_of(foreground))
+                        .filter(|title| !title.trim().is_empty());
+                    if self.size == SizeClass::Idle {
+                        self.redraw();
+                    }
+                }
                 // Once more in a moment: some change after they have said so.
                 self.recheck_looks = RECHECK_LOOKS;
                 unsafe {
@@ -2702,8 +2727,17 @@ impl App {
             }
             WM_CHAR if self.size == SizeClass::Expanded => {
                 let c = joined(&mut self.half_char, wparam.0 as u16);
-                if c.is_some_and(|c| self.with_active(|p, ctx| p.on_char(c, ctx))) {
-                    self.redraw();
+                if let Some(c) = c {
+                    // A printable key with no focused text field starts Search.
+                    // Keep typing in controls that already own the keyboard.
+                    let typing_here = self.panels.get_mut(self.active).is_some_and(|p| p.field().is_some());
+                    let in_search = self.panels.get(self.active).is_some_and(|p| p.id() == PanelId::Search);
+                    if !c.is_control() && !typing_here && !in_search {
+                        self.toggle_search();
+                    }
+                    if self.with_active(|p, ctx| p.on_char(c, ctx)) {
+                        self.redraw();
+                    }
                 }
                 Some(LRESULT(0))
             }
@@ -2792,6 +2826,13 @@ impl App {
             }
             WM_KEYDOWN if self.size == SizeClass::Expanded => {
                 let key = VIRTUAL_KEY(wparam.0 as u16);
+                // Ctrl+Tab moves to the next tab; Ctrl+Shift+Tab goes back.
+                // Handle it before the active panel sees Tab as a text command.
+                if key == VK_TAB && unsafe { GetKeyState(VK_CONTROL) < 0 } {
+                    let backwards = unsafe { GetKeyState(VK_SHIFT) < 0 };
+                    self.turn_tabs(if backwards { -120 } else { 120 });
+                    return Some(LRESULT(0));
+                }
                 if self.with_active(|p, ctx| p.on_key(key, ctx)) {
                     self.redraw();
                 }
@@ -3820,6 +3861,6 @@ mod tests {
     #[ignore = "a picture for the README"]
     fn picture_closed() {
         let theme = crate::config::Theme::default();
-        crate::ui::painter::shot::clear("closed", 160, 30, |p| draw_idle(p, RectF { x: 0.0, y: 0.0, w: 160.0, h: 30.0 }, &theme, ClockDate::Day, None, None, 1.0));
+        crate::ui::painter::shot::clear("closed", 160, 30, |p| draw_idle(p, RectF { x: 0.0, y: 0.0, w: 160.0, h: 30.0 }, &theme, ClockDate::Day, None, None, None, 1.0));
     }
 }

@@ -845,3 +845,17 @@ Pin lyrics over maximised windows	Épingler les paroles au-dessus des fenêtres 
 Keep closed-island lyrics visible instead of shrinking to a thin line	L’îlot fermé continue d’afficher les paroles au lieu de se réduire à une ligne fine
 Stay visible on notifications	Rester visible lors des notifications
 With Auto-hide on: keep the dock out while an app has an unread notification or flashes	Avec le masquage automatique activé : garde le dock visible tant qu'une application a une notification non lue ou clignote
+Adjust how much of the desktop shows through the Start panel	Ajustez la quantité du bureau visible à travers le menu Démarrer
+Choose a denser grid or larger app tiles	Choisissez une grille plus dense ou des vignettes d’applications plus grandes
+Comfortable	Standard
+Follow the island theme or use an independent colour preset	Utiliser le thème de l’îlot ou une palette de couleurs indépendante
+Match theme	Même thème
+Monochrome	Monochrome
+Show active app title	Afficher le titre de l’application active
+Spacious	Aéré
+Start panel layout	Disposition du menu Démarrer
+Start panel theme	Thème du menu Démarrer
+Start panel transparency	Transparence du menu Démarrer
+Use the foreground window title beside the clock when the island is idle	Afficher le titre de la fenêtre au premier plan à côté de l’horloge lorsque l’îlot est inactif
+Search provider	Moteur de recherche
+Choose which website opens web searches	Choisissez le site web utilisé pour les recherches
