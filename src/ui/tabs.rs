@@ -33,8 +33,8 @@ fn row(full: RectF, tabs: usize, labels: bool) -> (f32, f32) {
 
 /// The update button's place right of `tabs` tabs: a word, or only an arrow
 /// where there is little room.
-fn update_place(full: RectF, tabs: usize, word_w: f32) -> RectF {
-    let free = row(full, tabs, false).0 - full.x - 14.0;
+fn update_place(full: RectF, tabs: usize, word_w: f32, labels: bool) -> RectF {
+    let free = row(full, tabs, labels).0 - full.x - 14.0;
     let wide = word_w.max(UPDATE_W);
     let w = if free >= wide + 4.0 { wide } else { ARROW_W };
     RectF { x: full.x + full.w - 14.0 - w, y: full.y + 11.0, w, h: 24.0 }
@@ -137,7 +137,7 @@ mod tests {
             let r = update_place(full(w), n, UPDATE_W, false);
             assert!(r.x >= x + n as f32 * step && r.x + r.w <= w, "{w} {n}");
         }
-        assert_eq!(update_place(full(560.0), 6, UPDATE_W).w, UPDATE_W);
+        assert_eq!(update_place(full(560.0), 6, UPDATE_W, false).w, UPDATE_W);
     }
 
     #[test]
