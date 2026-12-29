@@ -845,3 +845,15 @@ Pin lyrics over maximised windows	최대화된 창 위에 가사 고정
 Keep closed-island lyrics visible instead of shrinking to a thin line	닫힌 아일랜드를 얇은 선으로 줄이지 않고 가사를 계속 표시합니다
 Stay visible on notifications	알림 시 계속 표시
 With Auto-hide on: keep the dock out while an app has an unread notification or flashes	자동 숨기기가 켜져 있을 때 읽지 않은 알림이 있거나 깜박이는 앱이 있으면 독을 계속 표시합니다
+Adjust how much of the desktop shows through the Start panel	시작 패널을 통해 바탕 화면이 얼마나 비치는지 조정
+Choose a denser grid or larger app tiles	더 촘촘한 그리드 또는 더 큰 앱 타일 선택
+Comfortable	기본
+Follow the island theme or use an independent colour preset	Island 테마를 따르거나 별도의 색상 프리셋 사용
+Match theme	테마와 일치
+Monochrome	단색
+Show active app title	활성 앱 제목 표시
+Spacious	넓게
+Start panel layout	시작 패널 레이아웃
+Start panel theme	시작 패널 테마
+Start panel transparency	시작 패널 투명도
+Use the foreground window title beside the clock when the island is idle	Island가 유휴 상태일 때 시계 옆에 전면 창 제목 표시

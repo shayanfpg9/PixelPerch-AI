@@ -845,3 +845,15 @@ Pin lyrics over maximised windows	Ghim lời bài hát trên cửa sổ phóng t
 Keep closed-island lyrics visible instead of shrinking to a thin line	Đảo khi đóng vẫn hiển thị lời bài hát thay vì thu lại thành một đường mảnh
 Stay visible on notifications	Giữ hiển thị khi có thông báo
 With Auto-hide on: keep the dock out while an app has an unread notification or flashes	Khi bật Tự động ẩn: giữ thanh dock hiển thị trong khi một ứng dụng có thông báo chưa đọc hoặc nhấp nháy
+Adjust how much of the desktop shows through the Start panel	Điều chỉnh mức độ hiển thị của màn hình nền xuyên qua bảng Start
+Choose a denser grid or larger app tiles	Chọn lưới dày hơn hoặc ô ứng dụng lớn hơn
+Comfortable	Tiêu chuẩn
+Follow the island theme or use an independent colour preset	Dùng chủ đề của đảo hoặc chọn bảng màu riêng
+Match theme	Khớp chủ đề
+Monochrome	Đơn sắc
+Show active app title	Hiển thị tiêu đề ứng dụng đang hoạt động
+Spacious	Rộng rãi
+Start panel layout	Bố cục bảng Start
+Start panel theme	Chủ đề bảng Start
+Start panel transparency	Độ trong suốt của bảng Start
+Use the foreground window title beside the clock when the island is idle	Hiển thị tiêu đề cửa sổ đang ở trước cạnh đồng hồ khi đảo không hoạt động

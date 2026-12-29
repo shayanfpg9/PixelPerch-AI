@@ -63,10 +63,11 @@ pub fn facts(hwnd: HWND) -> WinFacts {
     }
 }
 
-fn title_of(hwnd: HWND) -> String {
+/// The foreground window's title, bounded to keep transient window text cheap.
+pub fn title_of(hwnd: HWND) -> String {
     unsafe {
-        let n = GetWindowTextLengthW(hwnd);
-        if n <= 0 {
+        let n = GetWindowTextLengthW(hwnd).clamp(0, 512);
+        if n == 0 {
             return String::new();
         }
         let mut buf = vec![0u16; n as usize + 1];

@@ -486,7 +486,7 @@ impl Launcher {
     /// on a `screen` for Search.
     pub fn wanted_size(&self, room: (f32, f32), screen: (f32, f32)) -> (f32, f32) {
         match self.what {
-            What::Start => layout::start_size(room),
+            What::Start => layout::start_size_for(room, self.cfg.taskbar.start_layout),
             What::Search => layout::spot_size(screen),
         }
     }
@@ -552,7 +552,7 @@ impl Launcher {
         }
         let (area, bar) = layout::split(self.size, self.bar_first);
         let one = self.typed || self.view == View::Apps;
-        let mut all = layout::body(area, if one { Body::One } else { Body::Home });
+        let mut all = layout::body_for(area, if one { Body::One } else { Body::Home }, self.cfg.taskbar.start_layout);
         all.extend(layout::bar(bar));
         if let Some(card) = &self.card {
             let (part, place) = (card.part(), self.card_place(card));
@@ -666,7 +666,7 @@ impl Launcher {
 
     /// What came lately and isn't pinned: entries for one row.
     fn new_entries(&self) -> Vec<String> {
-        self.new.iter().map(|id| format!("shell:AppsFolder\\{id}")).filter(|e| !self.pins.iter().any(|p| p.eq_ignore_ascii_case(e))).take(layout::COLS).collect()
+        self.new.iter().map(|id| format!("shell:AppsFolder\\{id}")).filter(|e| !self.pins.iter().any(|p| p.eq_ignore_ascii_case(e))).take(self.cfg.taskbar.start_layout.columns()).collect()
     }
 
     fn name_of(&self, entry: &str) -> String {
@@ -957,7 +957,7 @@ impl Launcher {
     fn follow_drag(&mut self) {
         let grid = self.grid();
         let Some(d) = self.drag.as_ref().filter(|d| d.moving) else { return };
-        let to = layout::slot_at(grid, self.scroll, d.at.0, d.at.1, self.pins.len());
+        let to = layout::slot_at_for(grid, self.scroll, d.at.0, d.at.1, self.pins.len(), self.cfg.taskbar.start_layout);
         if let Some(from) = self.pins.iter().position(|e| *e == d.entry)
             && from != to
         {
@@ -1364,7 +1364,7 @@ impl Launcher {
     /// Where a pin belongs (the grid unscrolled).
     fn spot_of(&self, entry: &str) -> Option<(f32, f32)> {
         let i = self.pins.iter().position(|e| e == entry)?;
-        let r = layout::tile(self.grid(), i, layout::COLS);
+        let r = layout::tile_for(self.grid(), i, self.cfg.taskbar.start_layout);
         Some((r.x, r.y))
     }
 
@@ -1417,7 +1417,7 @@ impl Launcher {
 
     /// The pins on view.
     fn grid(&self) -> RectF {
-        layout::grid(self.main_part())
+        layout::grid_for(self.main_part(), self.cfg.taskbar.start_layout)
     }
 
     /// The room of "All apps", beside its letters.

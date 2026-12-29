@@ -845,3 +845,15 @@ Pin lyrics over maximised windows	Fixar a letra sobre janelas maximizadas
 Keep closed-island lyrics visible instead of shrinking to a thin line	A ilha fechada continua mostrando a letra em vez de se reduzir a uma linha fina
 Stay visible on notifications	Manter visível com notificações
 With Auto-hide on: keep the dock out while an app has an unread notification or flashes	Com Ocultar automaticamente ativado: mantém o dock visível enquanto um aplicativo tiver notificações não lidas ou piscar
+Adjust how much of the desktop shows through the Start panel	Ajuste quanto da área de trabalho aparece através do painel Iniciar
+Choose a denser grid or larger app tiles	Escolha uma grade mais compacta ou blocos de aplicativos maiores
+Comfortable	Padrão
+Follow the island theme or use an independent colour preset	Usar o tema da ilha ou uma paleta de cores independente
+Match theme	Combinar com o tema
+Monochrome	Monocromático
+Show active app title	Mostrar o título do aplicativo ativo
+Spacious	Espaçoso
+Start panel layout	Layout do painel Iniciar
+Start panel theme	Tema do painel Iniciar
+Start panel transparency	Transparência do painel Iniciar
+Use the foreground window title beside the clock when the island is idle	Mostrar o título da janela em primeiro plano ao lado do relógio quando a ilha estiver ociosa

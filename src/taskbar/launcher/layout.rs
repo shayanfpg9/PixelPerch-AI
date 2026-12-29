@@ -13,7 +13,6 @@ use crate::layout::RectF;
 pub const MARGIN: f32 = 16.0;
 pub const GAP: f32 = 12.0;
 pub const BAR: f32 = 48.0;
-const START_W: f32 = 780.0;
 const HERO_H: f32 = 150.0;
 /// The narrow islands on the right: what plays, what was opened.
 const ASIDE_W: f32 = 262.0;
@@ -84,18 +83,24 @@ pub enum Body {
 /// A piece's place and its corners.
 pub type Place = (RectF, f32);
 
-fn main_h(rows: usize) -> f32 {
-    HEAD_H + rows as f32 * TILE_H + NEW_HEAD + MAIN_END
+fn main_h(rows: usize, style: crate::config::StartLayout) -> f32 {
+    HEAD_H + rows as f32 * style.tile_height() + NEW_HEAD + MAIN_END
 }
 
 /// The size of Start's window, with `room` on the screen: three rows of apps,
 /// of which the last can be what came lately.
 pub fn start_size(room: (f32, f32)) -> (f32, f32) {
+    start_size_for(room, crate::config::StartLayout::Comfortable)
+}
+
+/// The Start size for the selected grid density.
+pub fn start_size_for(room: (f32, f32), style: crate::config::StartLayout) -> (f32, f32) {
     let rows = MOST_ROWS;
-    let whole = HERO_H + GAP + main_h(rows) + GAP + BAR;
+    let main = main_h(rows, style);
+    let whole = HERO_H + GAP + main + GAP + BAR;
     // On a small screen the picture goes before the pins do.
-    let h = if whole <= room.1 { whole } else { (main_h(rows) + GAP + BAR).min(room.1) };
-    (START_W.min(room.0) + 2.0 * MARGIN, h + 2.0 * MARGIN)
+    let h = if whole <= room.1 { whole } else { (main + GAP + BAR).min(room.1) };
+    (style.width().min(room.0) + 2.0 * MARGIN, h + 2.0 * MARGIN)
 }
 
 /// The size of Search's window on a screen this large: with room for all it
@@ -155,10 +160,15 @@ pub fn split(size: (f32, f32), bar_first: bool) -> (RectF, RectF) {
 
 /// The islands of the body.
 pub fn body(area: RectF, shows: Body) -> Vec<(Part, Place)> {
+    body_for(area, shows, crate::config::StartLayout::Comfortable)
+}
+
+/// The body arranged for the chosen Start grid density.
+pub fn body_for(area: RectF, shows: Body, style: crate::config::StartLayout) -> Vec<(Part, Place)> {
     if shows == Body::One {
         return vec![(Part::Main, (area, RADIUS))];
     }
-    let hero = area.h >= HERO_H + GAP + main_h(LEAST_ROWS) - 1.0;
+    let hero = area.h >= HERO_H + GAP + main_h(LEAST_ROWS, style) - 1.0;
     let low = if hero { RectF { y: area.y + HERO_H + GAP, h: area.h - HERO_H - GAP, ..area } } else { area };
     let wide = area.w - ASIDE_W - GAP;
     let aside = area.x + wide + GAP;
@@ -205,12 +215,51 @@ pub fn grid(island: RectF) -> RectF {
     RectF { h: ((r.h + 0.5) / TILE_H).floor().max(1.0) * TILE_H, ..r }
 }
 
+/// The Start grid for a chosen density.
+pub fn grid_for(island: RectF, style: crate::config::StartLayout) -> RectF {
+    let r = below_head(island);
+    let h = style.tile_height();
+    RectF { h: ((r.h + 0.5) / h).floor().max(1.0) * h, ..r }
+}
+
+/// The Start grid's total content height.
+pub fn grid_content_for(pins: usize, style: crate::config::StartLayout) -> f32 {
+    pins.div_ceil(style.columns()) as f32 * style.tile_height()
+}
+
+/// One Start pin's unscrolled tile.
+pub fn tile_for(grid: RectF, i: usize, style: crate::config::StartLayout) -> RectF {
+    let cols = style.columns();
+    let h = style.tile_height();
+    let w = grid.w / cols as f32;
+    RectF { x: grid.x + (i % cols) as f32 * w, y: grid.y + (i / cols) as f32 * h, w, h }
+}
+
+/// The slot a dragged Start pin takes in the selected grid.
+pub fn slot_at_for(grid: RectF, scroll: f32, x: f32, y: f32, n: usize, style: crate::config::StartLayout) -> usize {
+    let cols = style.columns();
+    let h = style.tile_height();
+    let w = grid.w / cols as f32;
+    let col = (((x - grid.x) / w).floor().max(0.0) as usize).min(cols - 1);
+    let row = ((y - grid.y + scroll) / h).floor().max(0.0) as usize;
+    (row * cols + col).min(n.saturating_sub(1))
+}
+
 /// Room for what came lately under so many pins: its heading and its row;
 /// none where the pins fill the island.
 pub fn new_row(island: RectF, pins: usize) -> Option<(RectF, RectF)> {
     let r = below_head(island);
     let y = r.y + pins.div_ceil(COLS).max(1) as f32 * TILE_H;
     let row = RectF { y: y + NEW_HEAD, h: TILE_H, ..r };
+    (row.y + row.h <= r.y + r.h + 0.5).then_some((RectF { y, h: NEW_HEAD, ..r }, row))
+}
+
+/// Recently-added row using the same density as the Start grid.
+pub fn new_row_for(island: RectF, pins: usize, style: crate::config::StartLayout) -> Option<(RectF, RectF)> {
+    let r = below_head(island);
+    let h = style.tile_height();
+    let y = r.y + pins.div_ceil(style.columns()).max(1) as f32 * h;
+    let row = RectF { y: y + NEW_HEAD, h, ..r };
     (row.y + row.h <= r.y + r.h + 0.5).then_some((RectF { y, h: NEW_HEAD, ..r }, row))
 }
 
@@ -302,6 +351,27 @@ mod tests {
             assert_eq!(body(b, Body::One), [(Part::Main, (b, RADIUS))]);
         }
         assert_eq!(Part::ALL.iter().map(|p| p.index()).collect::<Vec<_>>(), (0..PARTS).collect::<Vec<_>>());
+    }
+
+    #[test]
+    fn start_layout_presets_change_density_and_keep_drag_targets_in_grid() {
+        use crate::config::StartLayout::*;
+        assert_eq!((Comfortable.columns(), Compact.columns(), Spacious.columns()), (5, 6, 4));
+        assert_eq!((Comfortable.tile_height(), Compact.tile_height(), Spacious.tile_height()), (94.0, 78.0, 112.0));
+        assert!(Compact.width() < Spacious.width());
+        let island = RectF { x: 0.0, y: 0.0, w: 720.0, h: 420.0 };
+        let grid = grid_for(island, Compact);
+        let tile = tile_for(grid, 7, Compact);
+        assert_eq!(slot_at_for(grid, 0.0, tile.x + 1.0, tile.y + 1.0, 20, Compact), 7);
+        assert_eq!(grid_content_for(13, Compact), 3.0 * Compact.tile_height());
+        assert!(new_row_for(island, 10, Compact).is_some());
+
+        // The hero card collapses earlier with larger tiles on a short screen.
+        let short = RectF { h: 430.0, ..island };
+        let has_hero = |style| body_for(short, Body::Home, style).iter().any(|(part, _)| *part == Part::Hero);
+        assert!(has_hero(Compact));
+        assert!(has_hero(Comfortable));
+        assert!(!has_hero(Spacious));
     }
 
     #[test]

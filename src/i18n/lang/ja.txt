@@ -845,3 +845,15 @@ Pin lyrics over maximised windows	最大化したウィンドウの上に歌詞�
 Keep closed-island lyrics visible instead of shrinking to a thin line	閉じたアイランドを細い線に縮めず、歌詞を表示し続けます
 Stay visible on notifications	通知がある間は表示を維持
 With Auto-hide on: keep the dock out while an app has an unread notification or flashes	自動非表示がオンのとき、未読通知または点滅中のアプリがある間はドックを表示したままにします
+Adjust how much of the desktop shows through the Start panel	スタートパネルを通してデスクトップがどれだけ見えるかを調整します
+Choose a denser grid or larger app tiles	より密なグリッドまたは大きなアプリタイルを選択します
+Comfortable	標準
+Follow the island theme or use an independent colour preset	Island のテーマに合わせるか、独立した配色を使用します
+Match theme	テーマに合わせる
+Monochrome	モノクロ
+Show active app title	アクティブなアプリのタイトルを表示
+Spacious	ゆったり
+Start panel layout	スタートパネルのレイアウト
+Start panel theme	スタートパネルのテーマ
+Start panel transparency	スタートパネルの透明度
+Use the foreground window title beside the clock when the island is idle	Island が待機中のとき、時計の横に前面ウィンドウのタイトルを表示します
